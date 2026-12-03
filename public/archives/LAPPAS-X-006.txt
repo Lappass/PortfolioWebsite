@@ -1,0 +1,10 @@
+﻿Other project (placeholder)
+Placeholder for a small game or side project
+
+Shuhang Chen · Personal · To be filled in · 2026 · Placeholder
+
+This entry is a placeholder. It will hold a small project that is not one of the four main games, such as a game jam entry, a class prototype or a tool. It needs a title, one line about what it is, a short description, a picture and a link to play it or read more. Until then it only shows that this space exists.
+
+- Placeholder: one line about what I learned or tried here.
+
+Link: https://github.com/Lappass

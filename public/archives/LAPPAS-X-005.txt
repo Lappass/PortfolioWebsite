@@ -1,0 +1,10 @@
+﻿Photography (placeholder)
+Placeholder for a set of photos
+
+Shuhang Chen · Personal · Camera · 2026 · Placeholder
+
+This entry is a placeholder. It will hold a small set of photos, most likely from the hiking trips that Trail Adventure grew out of. Each photo gets a short caption with the place and the year. The text here, the title and the pictures below will all be replaced once the real photos are chosen and exported.
+
+- Placeholder: one line about what these photos are of.
+
+Link: https://github.com/Lappass

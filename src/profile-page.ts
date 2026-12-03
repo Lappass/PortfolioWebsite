@@ -247,6 +247,7 @@ export class ProfilePage {
         ${panel("identity", 0, p.roleEn, `
           <div class="pc-content profile-introduction">
             <h1 id="profile-title" tabindex="-1">${e(p.name)}</h1>
+            ${p.tagline ? `<p class="pc-tagline">${e(p.tagline)}</p>` : ""}
             <div class="pc-links">${links.map((link) => `<a href="${asset(link.url)}"${link.url.startsWith("mailto:") ? "" : ' target="_blank" rel="noopener noreferrer"'}>${contactIcon(link.label)}<span>${e(link.label)}</span></a>`).join("")}</div>
           </div>`)}
         ${panel("about", 1, "", `<div class="pc-content profile-bio">${p.bio.map((paragraph) => `<p>${e(paragraph)}</p>`).join("")}</div>`)}
@@ -264,6 +265,7 @@ export class ProfilePage {
         </figure>
         ${panel("skills", 2, `${tools} tools`, `<div class="pc-content profile-skills">${p.skills.map((s, index) => `<div data-skill-group="${index}"><h3>${e(s.group)}</h3><p>${s.items.length ? s.items.map(e).join(" / ") : "—"}</p></div>`).join("")}</div>`)}
         ${panel("experience", 3, `${p.experience.length} entries`, `<ol class="pc-content profile-timeline">${p.experience.map((x) => `<li${x.upcoming ? ' class="upcoming"' : ""}><span>${e(x.time)}</span><div><strong>${e(x.title)}</strong>${x.detail ? `<p>${e(x.detail)}</p>` : ""}</div></li>`).join("")}</ol>`)}
+        ${p.photos?.length ? `<div class="pc-photos">${p.photos.map((photo) => `<figure><img src="${asset(photo.src)}" alt="${e(photo.alt ?? "")}" loading="lazy" decoding="async">${photo.caption ? `<figcaption>${e(photo.caption)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}
       </article>
       <footer class="pp-body pc-status">
         <span aria-hidden="true"><i class="pc-light"></i>${e(status.availability || "Online")}</span>

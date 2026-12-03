@@ -30,7 +30,7 @@
 :root:not([data-dark-surface="true"]) .profile-page { --pp-muted: color-mix(in srgb, var(--theme-muted, #77756d) 80%, var(--theme-ink, #080a08)); --pp-accent: color-mix(in srgb, var(--theme-accent, #9b7247) 80%, var(--theme-ink, #080a08)); }
 
 /* Console: four panels around the particle orb, each wired to its arc of the ring. */
-.profile-console { display: grid; grid-template-columns: minmax(0,1fr) minmax(320px,min(560px,30%,calc(100svh - 340px))) minmax(0,1fr); grid-template-areas: "intro orb skills" "about orb experience"; grid-template-rows: auto auto; gap: 28px var(--pc-gap); flex: 1 0 auto; width: 100%; max-width: 1640px; align-content: center; padding-top: clamp(20px,3vh,40px); padding-bottom: clamp(20px,3vh,40px); align-items: start; }
+.profile-console { display: grid; grid-template-columns: minmax(0,1fr) minmax(320px,min(560px,30%,calc(100svh - 340px))) minmax(0,1fr); grid-template-areas: "intro orb skills" "about orb experience" "about orb photos"; grid-template-rows: auto auto 1fr; gap: 28px var(--pc-gap); flex: 1 0 auto; width: 100%; max-width: 1640px; align-content: center; padding-top: clamp(20px,3vh,40px); padding-bottom: clamp(20px,3vh,40px); align-items: start; }
 .pc-panel[data-section="identity"] { grid-area: intro; }
 .pc-panel[data-section="about"] { grid-area: about; }
 .pc-panel[data-section="skills"] { grid-area: skills; }
@@ -88,6 +88,12 @@
 :root:not([data-dark-surface="true"]) .profile-page .pc-links a:is(:hover,:focus-visible) { background-color: color-mix(in srgb, var(--pp-accent) 10%, #ffffff); }
 .profile-bio p { margin: 0 0 12px; font-size: 15px; line-height: 1.8; }
 .profile-bio p:last-child { margin-bottom: 0; }
+.profile-console .pc-tagline { margin: -4px 0 0; font-size: 16px; line-height: 1.5; color: var(--pp-muted); }
+/* Personal photos: one even row under Experience, cropped to the same shape; outside the panels, so the ring keeps four arcs. */
+.pc-photos { grid-area: photos; align-self: start; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 0; }
+.pc-photos figure { margin: 0; min-width: 0; }
+.pc-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--pp-line); outline: 1px solid var(--pp-line); outline-offset: -1px; }
+.pc-photos figcaption { margin-top: 6px; font-size: 12px; line-height: 1.4; color: var(--pp-muted); }
 .profile-skills { display: grid; gap: 0; }
 .profile-skills > div { display: grid; grid-template-columns: 96px minmax(0,1fr); gap: 16px; padding: 11px 0; border-top: 1px solid var(--pp-line); }
 .profile-skills > div:first-child { border-top: 0; padding-top: 0; }

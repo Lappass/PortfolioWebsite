@@ -8,6 +8,8 @@ export interface Profile {
   tagline?: string;
   avatar: string;
   bio: string[];
+  /** A row of personal photos under the bio. `alt` describes the picture; `caption` is optional small text under it. */
+  photos?: { src: string; alt?: string; caption?: string }[];
   skills: { group: string; items: string[] }[];
   experience: { time: string; title: string; detail: string; logo?: string | string[]; upcoming?: boolean }[];
   contact: { label: string; url: string }[];

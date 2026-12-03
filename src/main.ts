@@ -71,6 +71,7 @@ $("#stage").innerHTML = `
   <div class="scene-atmosphere archive-atmosphere"></div>
   <header class="brand">${brandHeading}</header>
   <nav class="system-nav" aria-label="System navigation">
+    ${experimentFiles.length ? '<button data-action="experiments" aria-label="Other work">Other work</button>' : ""}
     <button data-action="about" aria-label="About me">About me</button>
     <button data-action="saved" aria-label="View saved works" title="Saved">Saved <span id="saved-count">0</span></button>
   </nav>
@@ -626,11 +627,11 @@ function closeModal(afterClose?: () => void) {
 }
 function renderModal() {
   if (!modal) return;
-  const directoryTitle = modal === "experiments" ? "Experiments" : modal === "saved" ? "Saved" : "Search";
-  const directoryLabel = modal === "experiments" ? "Small projects and practice" : modal === "saved" ? "Saved works" : "Search works";
+  const directoryTitle = modal === "experiments" ? "Other work" : modal === "saved" ? "Saved" : "Search";
+  const directoryLabel = modal === "experiments" ? "Small projects, photography and more" : modal === "saved" ? "Saved works" : "Search works";
   modalTransition?.dispose();
   $("#modal-root").innerHTML =
-    `<div class="modal-backdrop"><section class="terminal-modal ${modal === "settings" ? "settings-modal" : modal === "experiments" ? "experiments-modal" : ""}" role="dialog" aria-modal="true" aria-label="${modal === "settings" ? "Settings" : directoryLabel}"><div class="modal-top"><span>Shuhang Chen · ${modal === "settings" ? "Settings" : "Works"}</span><button data-action="close-modal" aria-label="Close window">Close <span>×</span></button></div>${modal === "settings" ? settingsMarkup() : `<h2>${directoryTitle}<small>${directoryLabel}</small></h2><div class="search-field"><span>⌕</span><input id="archive-search" type="search" autocomplete="off" placeholder="Search by ID, title or role" aria-label="Search works"/><span class="key">Esc</span></div><div class="category-filters">${categories.map((c, i) => `<button data-filter="${escapeHtml(c)}" class="${i === 0 ? "active" : ""}">${escapeHtml(c)}</button>`).join("")}</div><div class="result-header"><span>Work</span><span>Role</span><span></span></div><div id="search-results" class="search-results"></div><div class="modal-bottom"><span id="result-count"></span><span></span></div>`}</section></div>`;
+    `<div class="modal-backdrop"><section class="terminal-modal ${modal === "settings" ? "settings-modal" : modal === "experiments" ? "experiments-modal" : ""}" role="dialog" aria-modal="true" aria-label="${modal === "settings" ? "Settings" : directoryLabel}"><div class="modal-top"><span>Shuhang Chen · ${modal === "settings" ? "Settings" : "Works"}</span><button data-action="close-modal" aria-label="Close window">Close <span>×</span></button></div>${modal === "settings" ? settingsMarkup() : `<h2>${directoryTitle}<small>${directoryLabel}</small></h2><div class="search-field"><span>⌕</span><input id="archive-search" type="search" autocomplete="off" placeholder="Search by ID, title or role" aria-label="Search works"/><span class="key">Esc</span></div><div class="category-filters">${categories.filter((c, i) => i === 0 || modal !== "experiments" || experimentFiles.some((index) => records[index].category === c)).map((c, i) => `<button data-filter="${escapeHtml(c)}" class="${i === 0 ? "active" : ""}">${escapeHtml(c)}</button>`).join("")}</div><div class="result-header"><span>Work</span><span>Role</span><span></span></div><div id="search-results" class="search-results"></div><div class="modal-bottom"><span id="result-count"></span><span></span></div>`}</section></div>`;
   const backdrop = $(".modal-backdrop");
   backdrop.hidden = true;
   modalTransition = new SurfaceTransition(backdrop, $(".terminal-modal"));

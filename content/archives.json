@@ -6,7 +6,9 @@
     "X-004"
   ],
   "categories": [
-    "Games"
+    "Games",
+    "Photography",
+    "Other"
   ],
   "records": [
     {
@@ -1811,6 +1813,68 @@
           }
         ]
       }
+    },
+    {
+      "id": "X-005",
+      "title": "Photography (placeholder)",
+      "en": "Placeholder for a set of photos",
+      "department": "Personal",
+      "category": "Photography",
+      "date": "2026",
+      "lead": "Camera",
+      "status": "Placeholder",
+      "abstract": "This entry is a placeholder. It will hold a small set of photos, most likely from the hiking trips that Trail Adventure grew out of. Each photo gets a short caption with the place and the year. The text here, the title and the pictures below will all be replaced once the real photos are chosen and exported.",
+      "findings": [
+        "Placeholder: one line about what these photos are of."
+      ],
+      "source": "https://github.com/Lappass",
+      "gallery": [
+        {
+          "src": "works/x-003/study/rainier.jpg",
+          "caption": "A ground squirrel on Mount Rainier, looking right at me"
+        },
+        {
+          "src": "works/x-003/study/horseshoe.jpg",
+          "caption": "Horseshoe Bend"
+        },
+        {
+          "src": "works/x-003/study/dolphin.jpg",
+          "caption": "A dolphin off Tampa"
+        },
+        {
+          "src": "assets/placeholders/photo.svg",
+          "caption": "Photo 4"
+        },
+        {
+          "src": "assets/placeholders/photo.svg",
+          "caption": "Photo 5"
+        },
+        {
+          "src": "assets/placeholders/photo.svg",
+          "caption": "Photo 6"
+        }
+      ]
+    },
+    {
+      "id": "X-006",
+      "title": "Other project (placeholder)",
+      "en": "Placeholder for a small game or side project",
+      "department": "Personal",
+      "category": "Other",
+      "date": "2026",
+      "lead": "To be filled in",
+      "status": "Placeholder",
+      "abstract": "This entry is a placeholder. It will hold a small project that is not one of the four main games, such as a game jam entry, a class prototype or a tool. It needs a title, one line about what it is, a short description, a picture and a link to play it or read more. Until then it only shows that this space exists.",
+      "findings": [
+        "Placeholder: one line about what I learned or tried here."
+      ],
+      "source": "https://github.com/Lappass",
+      "gallery": [
+        {
+          "src": "assets/placeholders/photo.svg",
+          "caption": "Screenshot"
+        }
+      ]
     }
   ]
 }
