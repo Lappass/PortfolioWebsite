@@ -7,6 +7,7 @@ import type { Sound } from "./audio";
 import { createGameCover, type CoverSection, type GameCoverView } from "./game-covers";
 import { embedUrl, isFile, isWeb, seconds } from "./video";
 import { contactIcon } from "./contact-icons";
+import { bookMarkup, PhotoBook } from "./photo-book";
 
 /** The address as people say it: no scheme, no "www.", no trailing slash. */
 const shortUrl = (url: string) => { try { const u = new URL(url); return `${u.hostname.replace(/^www\./, "")}${u.pathname}`.replace(/\/$/, ""); } catch { return url; } };
@@ -26,7 +27,7 @@ function quadMatrix(W: number, H: number, q: [number, number][]) {
 }
 /** Key art for the cover: the work's own image, or its generated cover art at screen size. */
 function heroSource(r: ArchiveRecord) {
-  const own = r.hero ?? r.cover;
+  const own = r.hero ?? r.cover ?? (isPhotoSet(r) ? r.gallery?.[0]?.src : undefined);
   if (own) return media(own);
   let url = heroArt.get(r.id);
   if (!url) {
@@ -36,6 +37,30 @@ function heroSource(r: ArchiveRecord) {
     heroArt.set(r.id, url);
   }
   return url;
+}
+
+/** Photo sets get a page of their own: a booklet to leaf through (src/photo-book.ts), nothing about playing. */
+const isPhotoSet = (r: ArchiveRecord) => r.category === "Photography" && Boolean(r.gallery?.length);
+/** The photo set's one mark, printed on the booklet's endpaper: contour lines round a summit, each ring a little uneven, the same on every visit. */
+function contours() {
+  const cx = 520, cy = 330, pts = 72, paths: string[] = [];
+  for (let k = 1; k <= 18; k++) {
+    const r = 22 + k * 36, p: [number, number][] = [];
+    for (let j = 0; j < pts; j++) {
+      const a = (j / pts) * Math.PI * 2;
+      const wob = 1 + 0.15 * Math.sin(3 * a + k * 0.35) + 0.08 * Math.sin(5 * a - k * 0.6) + 0.04 * Math.sin(9 * a + k);
+      p.push([cx + Math.cos(a) * r * wob * 1.4, cy + Math.sin(a) * r * wob * 0.85]);
+    }
+    const f = (n: number) => n.toFixed(1);
+    let d = `M${f(p[0][0])} ${f(p[0][1])}`;
+    // A closed Catmull-Rom curve through the points, written as cubic Béziers.
+    for (let j = 0; j < pts; j++) {
+      const p0 = p[(j - 1 + pts) % pts], p1 = p[j], p2 = p[(j + 1) % pts], p3 = p[(j + 2) % pts];
+      d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+    }
+    paths.push(`<path${k % 5 === 0 ? ' class="major"' : ""} d="${d}Z"/>`);
+  }
+  return `<svg class="pg-contours" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${paths.join("")}</svg>`;
 }
 
 const media = (value: string) => escapeHtml(isWeb(value) ? value : `${import.meta.env.BASE_URL}${value.replace(/^\//, "")}`);
@@ -133,6 +158,11 @@ export class ProjectPage {
   private aim = -2;
   private aimTimer = 0;
   private shot = 0;
+  /** The photo open full screen, -1 when none; it sits on the body so the page's scrolling can't move it. */
+  private photo = -1;
+  private photoFrom: HTMLElement | null = null;
+  private lightbox = document.createElement("div");
+  private book: PhotoBook | null = null;
 
   constructor(private handlers: { close: () => void; navigate: (direction: 1 | -1) => void; save: (id: string) => boolean; sound: (name: Sound) => void }) {
     this.root.id = "project-page";
@@ -142,6 +172,18 @@ export class ProjectPage {
     this.root.setAttribute("aria-labelledby", "pp-title");
     this.root.hidden = true;
     document.body.append(this.root);
+    this.lightbox.className = "pg-lightbox";
+    this.lightbox.hidden = true;
+    this.lightbox.setAttribute("role", "dialog");
+    this.lightbox.setAttribute("aria-modal", "true");
+    this.lightbox.setAttribute("aria-label", "Photo");
+    document.body.append(this.lightbox);
+    // Arrows step; anywhere else (the photo, the dark surround, Close) puts it away.
+    this.lightbox.addEventListener("click", (event) => {
+      const step = (event.target as Element).closest<HTMLElement>("[data-step]");
+      if (step) this.showPhoto(this.photo + Number(step.dataset.step));
+      else this.closePhoto();
+    });
     this.root.addEventListener("click", (event) => {
       const target = event.target as Element;
       const button = target.closest<HTMLElement>("[data-page]");
@@ -153,6 +195,8 @@ export class ProjectPage {
       if (action === "unity") this.loadUnity(button);
       if (action === "go") this.goTo(button.dataset.to!);
       if (action === "shot") this.showShot(Number(button.dataset.i));
+      if (action === "turn") this.book?.turn(Number(button.dataset.d));
+      if (action === "photo") { this.photoFrom = button; this.showPhoto(Number(button.dataset.i)); }
       if (action === "chapter") this.seek(Number(button.dataset.at));
       if (action === "save" && this.record) this.setSaved(this.handlers.save(this.record.id));
       if (action === "fullscreen") void this.root.querySelector<HTMLIFrameElement>(".pp-unity iframe")?.requestFullscreen?.().catch(() => {});
@@ -218,7 +262,10 @@ export class ProjectPage {
     const nav: CoverSection[] = this.sections.filter((s) => s.kind === "study").map((s) => ({ id: s.id, heading: s.heading }));
     const intro = this.introMarkup(record);
     this.cover = createGameCover(record, nav, intro, (id) => this.goTo(id));
-    this.root.dataset.theme = record.menu ?? "";
+    this.root.dataset.theme = isPhotoSet(record) ? "photos" : record.menu ?? "";
+    this.closePhoto();
+    this.book?.destroy();
+    this.book = null;
     // Only links set on the work itself; `source` (the GitHub profile for every work) is not shown.
     const links = record.links ?? [];
     this.root.innerHTML = `
@@ -227,9 +274,10 @@ export class ProjectPage {
         <span class="pp-brand" aria-hidden="true">Shuhang Chen</span>
         <nav aria-label="Switch work"><button type="button" class="pp-save" data-page="save" aria-pressed="${saved}">${saved ? "Saved" : "Save"}</button><button type="button" data-page="prev" aria-label="Previous work: ${e(previous.title)}">← <span>Prev</span></button><span class="pp-count">${pad(position)} / ${pad(total)}</span><button type="button" data-page="next" aria-label="Next work: ${e(next.title)}"><span>Next</span> →</button></nav>
       </header>
-      <section class="pg-cover${this.cover ? "" : " pg-plain"}" data-block="cover" aria-label="Cover">${this.cover ? "" : `
+      ${isPhotoSet(record) ? `<section class="pg-cover pg-booklet" data-block="cover" aria-label="Photo book"><h1 id="pp-title" class="pg-hidden" tabindex="-1">${e(record.title)}</h1><div class="pg-bk-wrap"></div></section>` :
+      `<section class="pg-cover${this.cover ? "" : " pg-plain"}" data-block="cover" aria-label="Cover">${this.cover ? "" : `
         <div class="pp-hub-art"><img src="${heroSource(record)}" alt="" decoding="async"></div>
-        <div class="pg-plain-content"><h1 id="pp-title" tabindex="-1">${e(record.title)}</h1>${intro}</div>`}</section>
+        <div class="pg-plain-content"><h1 id="pp-title" tabindex="-1">${e(record.title)}</h1>${intro}</div>`}</section>`}
       <main class="pg-body">
         ${this.sections.map((s, i) => this.sectionMarkup(record, s, i)).join("")}
         ${links.length ? `<nav class="pg-end" aria-label="Links">${links.map((link) => `<a href="${e(link.url)}" target="_blank" rel="noopener noreferrer"><span class="pg-end-name">${contactIcon(link.label)}<strong>${e(link.label)}</strong></span><span class="pg-end-url">${e(shortUrl(link.url))}</span><span class="pg-end-go" aria-hidden="true">↗</span></a>`).join("")}</nav>` : ""}
@@ -245,11 +293,30 @@ export class ProjectPage {
     if (this.sections.some((s) => s.kind === "shots")) this.showShot(0);
     this.watch();
     if (changed) this.root.scrollTop = 0;
+    if (isPhotoSet(record)) this.mountBook(record);
+  }
+
+  /** The booklet's spreads depend on which photos are tall and which wide, so it is laid out once their sizes are known. */
+  private mountBook(record: ArchiveRecord) {
+    const sizes = record.gallery!.map((g) => new Promise<number>((done) => {
+      const img = new Image();
+      img.onload = () => done(img.naturalWidth / (img.naturalHeight || 1));
+      img.onerror = () => done(1.5);
+      img.src = media(g.src).replace(/&amp;/g, "&");
+    }));
+    void Promise.all(sizes).then((ratios) => {
+      const wrap = this.root.querySelector<HTMLElement>(".pg-bk-wrap");
+      if (this.record !== record || !wrap) return;
+      const book = bookMarkup(record, ratios, contours());
+      wrap.innerHTML = book.html;
+      this.book = new PhotoBook(wrap, book.pages, () => this.handlers.sound("tick"));
+    });
   }
 
   /** The blocks below the cover, in reading order. */
   private sectionsFor(r: ArchiveRecord): Section[] {
     const out: Section[] = [];
+    if (isPhotoSet(r)) return [];
     if (r.unity) out.push({ id: "play", heading: "Play", kind: "play" });
     // Games with their own cover play the trailer on the cover itself (src/game-covers.ts).
     if ((r.trailer ?? r.video) && !r.menu) out.push({ id: "trailer", heading: "Trailer", kind: "trailer" });
@@ -300,6 +367,29 @@ export class ProjectPage {
         ${r.tags?.length ? `<p class="pg-tags">${r.tags.map(e).join(" · ")}</p>` : ""}</div></section>`;
   }
 
+  private showPhoto(i: number) {
+    const photos = this.record?.gallery;
+    if (!photos?.length) return;
+    const first = this.photo < 0;
+    this.photo = (i + photos.length) % photos.length;
+    const p = photos[this.photo], e = escapeHtml;
+    this.lightbox.innerHTML = `<button type="button" class="pg-lb-close">Close <span aria-hidden="true">×</span></button>
+      <button type="button" class="pg-lb-step" data-step="-1" aria-label="Previous photo">←</button>
+      <figure><img src="${media(p.src)}" alt="${e(p.caption ?? "")}"><figcaption><span>${this.photo + 1} / ${photos.length}</span>${e(p.caption ?? "")}</figcaption></figure>
+      <button type="button" class="pg-lb-step" data-step="1" aria-label="Next photo">→</button>`;
+    this.lightbox.hidden = false;
+    if (first) this.lightbox.querySelector<HTMLElement>(".pg-lb-close")?.focus({ preventScroll: true });
+  }
+
+  private closePhoto() {
+    if (this.photo < 0) return;
+    this.photo = -1;
+    this.lightbox.hidden = true;
+    this.lightbox.innerHTML = "";
+    this.photoFrom?.focus({ preventScroll: true });
+    this.photoFrom = null;
+  }
+
   /** Keeps the cover, the dots and the top bar in step with the block on screen. */
   private watch() {
     const blocks = [...this.root.querySelectorAll<HTMLElement>("[data-block]")];
@@ -337,6 +427,16 @@ export class ProjectPage {
 
   /** ↑↓ and Page keys step through the blocks; ←→ turn the screenshots; false when the page has no use for the key. */
   handleKey(event: KeyboardEvent) {
+    // A photo open full screen takes the arrows and Esc; Tab stays inside it.
+    if (this.photo >= 0) {
+      if (event.key === "Escape") this.closePhoto();
+      else if (event.key === "ArrowLeft" || event.key === "ArrowRight") this.showPhoto(this.photo + (event.key === "ArrowRight" ? 1 : -1));
+      else if (event.key === "Tab") {
+        const items = [...this.lightbox.querySelectorAll<HTMLElement>("button")], at = items.indexOf(document.activeElement as HTMLElement);
+        items[(at + (event.shiftKey ? -1 : 1) + items.length) % items.length]?.focus();
+      }
+      return true;
+    }
     if (event.target instanceof HTMLElement && event.target.closest("video, iframe, input")) return false;
     const step = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[event.key];
     if (step) {
@@ -346,6 +446,10 @@ export class ProjectPage {
       clearTimeout(this.aimTimer);
       this.aimTimer = window.setTimeout(() => (this.aim = -2), 800);
       this.goTo(this.aim < 0 ? "cover" : this.sections[this.aim].id);
+      return true;
+    }
+    if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && this.book && this.at < 0) {
+      this.book.turn(event.key === "ArrowRight" ? 1 : -1);
       return true;
     }
     if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && this.sections[this.at]?.kind === "shots") {
@@ -415,6 +519,7 @@ export class ProjectPage {
   close(options: { syncHistory?: boolean } = {}) {
     this.lift?.remove();
     this.lift = undefined;
+    this.closePhoto();
     if (!this.isOpen) return false;
     clearTimeout(this.timer);
     clearTimeout(this.introTimer);
@@ -435,6 +540,8 @@ export class ProjectPage {
       this.watcher = null;
       this.cover?.destroy();
       this.cover = null;
+      this.book?.destroy();
+      this.book = null;
       this.root.innerHTML = "";
       this.record = null;
       this.returnFocus?.focus({ preventScroll: true });

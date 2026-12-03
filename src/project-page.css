@@ -454,3 +454,128 @@
   .project-page, .project-page.visible { transition: none; transform: none; }
   .project-page.intro * { animation: none !important; }
 }
+
+/* ---- Photo sets (category Photography): a booklet on a dark table, turned a page at a time (src/photo-book.ts). ---- */
+.pg-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.project-page[data-theme="photos"] {
+  --pp-paper: #201f1c; --pp-ink: #ece8df; --pp-muted: rgba(236, 232, 223, 0.58); --pp-line: rgba(236, 232, 223, 0.16); --pp-accent: #d9946a; --pp-panel: #2a2925;
+  --bk-paper: #f5f2eb; --bk-cover: #e7e1d4; --bk-ink: #1b1b19; --bk-muted: rgba(27, 27, 25, 0.56); --bk-line: rgba(27, 27, 25, 0.16); --bk-accent: #a94d28;
+  background: radial-gradient(ellipse at 50% 42%, #2b2a26 0%, #1a1917 70%);
+}
+.project-page[data-theme="photos"] .pg-dots { display: none; }
+.pg-booklet { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px var(--pp-edge) 20px; box-sizing: border-box; overflow-x: clip; }
+.pg-bk-wrap { display: flex; flex-direction: column; align-items: center; }
+
+/* The book: pages 3:4, as tall as the window allows. Closed, it moves over so the cover (or the back) sits in the middle. */
+.pg-bk-stage { --ph: min(calc(100dvh - 160px), calc((100vw - 2 * var(--pp-edge) - 24px) / 1.5), 900px); --pw: calc(var(--ph) * 0.75); perspective: calc(var(--ph) * 3.4); }
+.pg-bk { position: relative; width: calc(var(--pw) * 2); height: var(--ph); transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(0.45, 0.05, 0.2, 1); }
+.pg-bk.closed-front { transform: translateX(calc(var(--pw) * -0.5)); }
+.pg-bk.closed-back { transform: translateX(calc(var(--pw) * 0.5)); }
+.pg-bk-leaf { position: absolute; left: 50%; top: 0; width: 50%; height: 100%; transform-origin: left center; transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(0.45, 0.05, 0.2, 1); }
+.pg-bk-leaf.turned { transform: rotateY(-180deg); }
+.pg-bk-face { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--bk-paper); backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); }
+.pg-bk-front { border-radius: 0 2px 2px 0; }
+.pg-bk-backface { transform: rotateY(180deg); border-radius: 2px 0 0 2px; }
+/* The fold: each inside page darkens towards the spine. */
+.pg-bk-face::before { content: ""; position: absolute; top: 0; bottom: 0; z-index: 2; width: 14%; pointer-events: none; }
+.pg-bk-front::before { left: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.05) 35%, transparent); }
+.pg-bk-backface::before { right: 0; background: linear-gradient(270deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.05) 35%, transparent); }
+.pg-bk-leaf:first-child .pg-bk-front::before, .pg-bk-leaf:last-child .pg-bk-backface::before { content: none; }
+/* The outer edge of a page turns it; it darkens a little under the pointer. */
+.pg-bk-edge { position: absolute; top: 0; bottom: 0; z-index: 3; width: 9%; cursor: pointer; transition: background 0.2s; }
+.pg-bk-front .pg-bk-edge { right: 0; }
+.pg-bk-backface .pg-bk-edge { left: 0; }
+.pg-bk-front .pg-bk-edge:hover { background: linear-gradient(270deg, rgba(0, 0, 0, 0.1), transparent); }
+.pg-bk-backface .pg-bk-edge:hover { background: linear-gradient(90deg, rgba(0, 0, 0, 0.1), transparent); }
+
+.pg-bk-bar { display: flex; align-items: center; gap: 14px; margin-top: 20px; font-size: 13px; color: var(--pp-muted); }
+.pg-bk-bar button { min-width: 44px; min-height: 40px; font-size: 18px; }
+.pg-bk-bar button:hover:not(:disabled) { color: var(--pp-ink); }
+.pg-bk-bar button:disabled { opacity: 0.3; cursor: default; }
+.pg-bk-at { min-width: 9em; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* ---- A page. Sizes are in page units (cqh, cqw) so the print scales with the book. ---- */
+.pg-bk-page { position: absolute; inset: 0; box-sizing: border-box; color: var(--bk-ink); font-family: Georgia, "Times New Roman", serif; }
+.pg-bk-page p { margin: 0; }
+.pg-bk-pic { display: block; padding: 0; cursor: zoom-in; }
+.pg-bk-pic img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.pg-bk-folio { position: absolute; bottom: 4.6cqh; right: 8cqw; font: 1.5cqh MiSans, system-ui, sans-serif; color: var(--bk-muted); font-variant-numeric: tabular-nums; }
+.pg-bk-backface .pg-bk-folio { right: auto; left: 8cqw; }
+.pg-bk-cap { display: flex; gap: 1.6cqw; font-size: 1.95cqh; line-height: 1.4; }
+.pg-bk-cap b { font-weight: 400; font-style: italic; color: var(--bk-accent); font-variant-numeric: tabular-nums; }
+
+/* Cover: the title, the photographer, the first photo set into the board. */
+.pg-bk-cover { display: flex; flex-direction: column; padding: 8cqh 8cqw 6cqh; background: var(--bk-cover); }
+.pg-bk-title { font-size: 8cqh; line-height: 0.98; letter-spacing: -0.02em; }
+.pg-bk-by { margin-top: 1.8cqh !important; font-style: italic; font-size: 2.1cqh; color: var(--bk-muted); }
+.pg-bk-coverpic { flex: 1; min-height: 0; margin-top: 5cqh; }
+.pg-bk-year { margin-top: 2.4cqh !important; font: 1.5cqh MiSans, system-ui, sans-serif; color: var(--bk-muted); }
+.pg-bk-back { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8cqh; background: var(--bk-cover); font-style: italic; font-size: 1.9cqh; color: var(--bk-muted); }
+
+/* Opening: a few lines with a drop cap; the photo opposite fills its page. */
+.pg-bk-text { padding: 12cqh 9cqw 0; }
+.pg-bk-en { margin-bottom: 2.2cqh !important; font-style: italic; font-size: 2.1cqh; color: var(--bk-accent); }
+.pg-bk-head { margin-bottom: 4.5cqh !important; font-size: 5.6cqh; line-height: 1.02; letter-spacing: -0.02em; }
+.pg-bk-body { font-size: 2.05cqh; line-height: 1.62; }
+.pg-bk-body::first-letter { float: left; margin: 0.5cqh 1.4cqw 0 0; font-size: 7.6cqh; line-height: 0.82; color: var(--bk-accent); }
+.pg-bk-facts { margin-top: 3.4cqh !important; font: 1.5cqh MiSans, system-ui, sans-serif; color: var(--bk-muted); }
+.pg-bk-text .pg-bk-cap { position: absolute; left: 9cqw; right: 9cqw; bottom: 10cqh; }
+.pg-bk-bleed .pg-bk-pic { position: absolute; inset: 0; }
+
+/* Across: one photo over both pages, a band of paper under it for the caption. */
+.pg-bk-across .pg-bk-pic { position: absolute; top: 0; height: 85%; width: 200%; }
+.pg-bk-half-l .pg-bk-pic { left: 0; }
+.pg-bk-half-r .pg-bk-pic { left: -100%; }
+.pg-bk-half-r .pg-bk-cap { position: absolute; left: 7cqw; right: 22cqw; bottom: 4.6cqh; }
+
+/* Pair: a photo on each page inside the margins, the right one set lower. */
+.pg-bk-framed { display: flex; flex-direction: column; justify-content: flex-start; padding: 12cqh 9cqw 14cqh; }
+.pg-bk-framed.pg-bk-low { justify-content: flex-end; }
+.pg-bk-framed figure { margin: 0; }
+.pg-bk-framed .pg-bk-pic img, .pg-bk-small .pg-bk-pic img, .pg-bk-wide .pg-bk-pic img { height: auto; max-height: 62cqh; object-fit: contain; }
+.pg-bk-framed .pg-bk-cap { margin-top: 2.2cqh; }
+
+/* Quiet: the number and caption low on one page, the photo small on the other. */
+.pg-bk-note { display: flex; flex-direction: column; justify-content: flex-end; padding: 0 9cqw 13cqh; }
+.pg-bk-note .pg-bk-cap { flex-direction: column; gap: 1.2cqh; max-width: 72%; font-size: 2.5cqh; }
+.pg-bk-note .pg-bk-cap b { font-size: 9cqh; line-height: 1; }
+.pg-bk-small { display: flex; align-items: center; justify-content: center; padding-bottom: 8cqh; }
+.pg-bk-small .pg-bk-pic { width: 60%; }
+
+/* The back: every photo with its page, and a map-like endpaper. */
+.pg-bk-index { padding: 12cqh 9cqw 0; }
+.pg-bk-index .pg-bk-head { font-size: 4.4cqh; }
+.pg-bk-index ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--bk-line); }
+.pg-bk-index li { display: grid; grid-template-columns: 4.4cqh 1fr auto; gap: 2cqw; align-items: baseline; padding: 1.3cqh 0; border-bottom: 1px solid var(--bk-line); font-size: 1.9cqh; line-height: 1.35; }
+.pg-bk-index li b { font-weight: 400; font-style: italic; color: var(--bk-accent); }
+.pg-bk-index li i { font: 1.45cqh MiSans, system-ui, sans-serif; color: var(--bk-muted); font-variant-numeric: tabular-nums; }
+.pg-bk-endpaper { background: #e9dfcc; }
+.pg-bk-endpaper .pg-contours { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pg-contours path { fill: none; stroke: var(--bk-accent); stroke-width: 1; opacity: 0.3; vector-effect: non-scaling-stroke; }
+.pg-contours path.major { opacity: 0.6; }
+
+/* Narrow screens: the pages in a row, one in view, swiped sideways. */
+.pg-bk-row { display: none; }
+.pg-bk-wide { display: flex; flex-direction: column; justify-content: center; gap: 2.4cqh; }
+.pg-bk-wide .pg-bk-cap { padding: 0 8cqw; }
+@media (max-width: 760px) {
+  .pg-booklet { padding: 64px 0 16px; }
+  .pg-bk-stage, .pg-bk-bar { display: none; }
+  .pg-bk-row { display: flex; gap: 14px; width: 100vw; padding: 0 7vw 12px; box-sizing: border-box; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; }
+  .pg-bk-slot { position: relative; container-type: size; flex: none; width: min(86vw, (100dvh - 120px) * 0.75); aspect-ratio: 3 / 4; overflow: hidden; scroll-snap-align: center; background: var(--bk-paper); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4); }
+}
+@media (prefers-reduced-motion: reduce) { .pg-bk, .pg-bk-leaf { transition: none; } }
+
+/* Full screen: the photo uncropped on near-black, arrows either side. */
+.pg-lightbox { position: fixed; inset: 0; z-index: 70; display: grid; grid-template-columns: 72px minmax(0, 1fr) 72px; align-items: center; background: rgba(8, 9, 10, 0.95); color: #f1f3f0; font-family: MiSans, system-ui, sans-serif; cursor: zoom-out; }
+.pg-lightbox[hidden] { display: none; }
+.pg-lightbox button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; min-height: 44px; }
+.pg-lightbox button:focus-visible { outline: 2px solid #f1f3f0; outline-offset: 2px; }
+.pg-lb-close { position: absolute; top: 14px; right: 20px; font-size: 14px; }
+.pg-lb-step { justify-self: center; width: 52px; font-size: 22px; opacity: 0.7; }
+.pg-lb-step:hover { opacity: 1; }
+.pg-lightbox figure { display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 0; margin: 0; }
+.pg-lightbox img { display: block; max-width: 100%; max-height: calc(100vh - 150px); object-fit: contain; }
+.pg-lightbox figcaption { display: flex; gap: 14px; font-size: 14px; line-height: 1.5; text-align: center; }
+.pg-lightbox figcaption span { opacity: 0.6; font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) { .pg-lightbox { grid-template-columns: 44px minmax(0, 1fr) 44px; } }
