@@ -8,6 +8,7 @@ import { ProjectPage, workIdFromHash } from "./project-page";
 import { Intro } from "./intro";
 
 import { ProfilePage, PROFILE_HASH } from "./profile-page";
+import { GameLibrary } from "./game-library";
 import "./portfolio-hierarchy.css";
 import { normalizeQuality, qualityPresets, type QualityPreset, type RenderQuality } from "./render-quality";
 import { qualityMarkup, syncQualityUI } from "./quality-settings";
@@ -96,7 +97,7 @@ type Mode = "boot" | "archive" | "detail";
 let mode: Mode = "boot",
   selected = featuredFiles[0],
   ready = false;
-let modal: "search" | "saved" | "settings" | "experiments" | null = null,
+let modal: "search" | "saved" | "settings" | null = null,
   searchQuery = "",
   filter = "All";
 const reviewParams = new URLSearchParams(location.search);
@@ -299,6 +300,42 @@ const profilePage = new ProfilePage(() => { if (profilePage.close()) audio.play(
   scene?.setWorkspace(active, instant);
   $("#stage").dataset.workspace = String(active);
 }, () => ({ ready: !scene || scene.workspaceProgress >= 1, from: scene?.screenRect() ?? null }));
+/** More games: the smaller works as a game library on the desk monitor (src/game-library.ts). */
+const library = new GameLibrary({
+  open(index, from) {
+    projectIndex = index;
+    projectPage.open(records[index], projectNeighbours(index), { instant: !motionActive("surfaceTransitions"), from, saved: saved.has(records[index].id) });
+    audio.play("page-open");
+  },
+  close: closeLibrary,
+  art: (image) => scene?.setLibraryArt(image),
+  sound: (name) => audio.play(name),
+});
+function openLibrary() {
+  if (!ready || library.isOpen || profilePage.isOpen || projectPage.isOpen) return;
+  closeModal(() => {
+    if (mode === "detail") setMode("archive");
+    const instant = !motionActive("surfaceTransitions");
+    // Projected onto the monitor where the screen is big enough to read; otherwise it fills the window.
+    const projected = Boolean(scene) && $("#stage").dataset.layout === "desktop";
+    library.open({ projected, aspect: scene?.screenAspect ?? 16 / 9, instant });
+    if (projected) {
+      scene!.setWorkspace(true, instant, "library");
+      $("#stage").dataset.workspace = "true";
+    }
+    $("#archive-ui").inert = true;
+    audio.play("page-open");
+  });
+}
+function closeLibrary() {
+  if (!library.isOpen) return;
+  const instant = !motionActive("surfaceTransitions");
+  library.close(instant);
+  scene?.setWorkspace(false, instant);
+  delete $("#stage").dataset.workspace;
+  $("#archive-ui").inert = mode !== "archive" || Boolean(workbench?.enabled);
+  audio.play("page-close");
+}
 const projectPage = new ProjectPage({
   close: closeProjectPage,
   save: toggleSaved,
@@ -627,11 +664,11 @@ function closeModal(afterClose?: () => void) {
 }
 function renderModal() {
   if (!modal) return;
-  const directoryTitle = modal === "experiments" ? "More games" : modal === "saved" ? "Saved" : "Search";
-  const directoryLabel = modal === "experiments" ? "Smaller games, and photography" : modal === "saved" ? "Saved works" : "Search works";
+  const directoryTitle = modal === "saved" ? "Saved" : "Search";
+  const directoryLabel = modal === "saved" ? "Saved works" : "Search works";
   modalTransition?.dispose();
   $("#modal-root").innerHTML =
-    `<div class="modal-backdrop"><section class="terminal-modal ${modal === "settings" ? "settings-modal" : modal === "experiments" ? "experiments-modal" : ""}" role="dialog" aria-modal="true" aria-label="${modal === "settings" ? "Settings" : directoryLabel}"><div class="modal-top"><span>Shuhang Chen · ${modal === "settings" ? "Settings" : "Works"}</span><button data-action="close-modal" aria-label="Close window">Close <span>×</span></button></div>${modal === "settings" ? settingsMarkup() : `<h2>${directoryTitle}<small>${directoryLabel}</small></h2><div class="search-field"><span>⌕</span><input id="archive-search" type="search" autocomplete="off" placeholder="Search by ID, title or role" aria-label="Search works"/><span class="key">Esc</span></div><div class="category-filters">${categories.filter((c, i) => i === 0 || modal !== "experiments" || experimentFiles.some((index) => records[index].category === c)).map((c, i) => `<button data-filter="${escapeHtml(c)}" class="${i === 0 ? "active" : ""}">${escapeHtml(c)}</button>`).join("")}</div><div class="result-header"><span>Work</span><span>Role</span><span></span></div><div id="search-results" class="search-results"></div><div class="modal-bottom"><span id="result-count"></span><span></span></div>`}</section></div>`;
+    `<div class="modal-backdrop"><section class="terminal-modal ${modal === "settings" ? "settings-modal" : ""}" role="dialog" aria-modal="true" aria-label="${modal === "settings" ? "Settings" : directoryLabel}"><div class="modal-top"><span>Shuhang Chen · ${modal === "settings" ? "Settings" : "Works"}</span><button data-action="close-modal" aria-label="Close window">Close <span>×</span></button></div>${modal === "settings" ? settingsMarkup() : `<h2>${directoryTitle}<small>${directoryLabel}</small></h2><div class="search-field"><span>⌕</span><input id="archive-search" type="search" autocomplete="off" placeholder="Search by ID, title or role" aria-label="Search works"/><span class="key">Esc</span></div><div class="category-filters">${categories.map((c, i) => `<button data-filter="${escapeHtml(c)}" class="${i === 0 ? "active" : ""}">${escapeHtml(c)}</button>`).join("")}</div><div class="result-header"><span>Work</span><span>Role</span><span></span></div><div id="search-results" class="search-results"></div><div class="modal-bottom"><span id="result-count"></span><span></span></div>`}</section></div>`;
   const backdrop = $(".modal-backdrop");
   backdrop.hidden = true;
   modalTransition = new SurfaceTransition(backdrop, $(".terminal-modal"));
@@ -657,13 +694,12 @@ function renderResults() {
     .map((r, i) => ({ r, i }))
     .filter(
       ({ r, i }) =>
-        (modal !== "experiments" || experimentFiles.includes(i)) &&
         (modal !== "saved" || saved.has(r.id)) &&
         (filter === "All" || r.category === filter) &&
         `${r.id} ${r.title} ${r.en} ${r.department} ${r.lead}`
           .toLowerCase()
           .includes(searchQuery.toLowerCase()),
-    ).sort((a,b) => modal === "experiments" ? b.r.date.localeCompare(a.r.date) : a.i - b.i);
+    );
   $("#search-results").innerHTML = results.length
     ? results
         .map(
@@ -689,7 +725,7 @@ function motionPreferenceNoteMarkup() {
   return `<div id="motion-preference-note" class="motion-preference-note"><p>${motionSummary(prefs.motion)}</p><span>Preset: ${preset === "full" ? "Full motion" : preset === "reduced" ? "Reduced motion" : "Custom"} · saved on this site</span>${allEnabled ? "" : '<button data-action="enable-motion">Enable full motion and replay ↻</button>'}</div>`;
 }
 function settingsMarkup() {
-  return `<h2>Settings<small>Display and sound</small></h2>${isWallpaper ? '<p class="wallpaper-settings-note">Settings are read from Wallpaper Engine on every launch. Changes here last only for this session; to keep them, adjust the wallpaper properties in Wallpaper Engine.</p>' : ""}<div class="settings-list">${themeSettingsMarkup(prefs.colorTheme === "dark")}${!isWallpaper ? `<label><div><strong>Super performance</strong><span>Lowers 3D quality and resolution while keeping full motion; turning it off restores your quality settings</span></div><input type="checkbox" data-pref="superPerformance" ${prefs.superPerformance ? "checked" : ""}/><i class="toggle"></i></label>` : ""}${workbench?.settingsMarkup() ?? ""}${audioSettingsMarkup(prefs)}</div>${motionPreferenceNoteMarkup()}${motionSettingsMarkup(prefs.motion, prefs.motionPreset)}${qualityMarkup(prefs.rendering)}${pwaSettingsMarkup()}<div class="settings-shortcuts">${isWallpaper ? '<span>Desktop controls</span><p>Drag or use the on-screen buttons to browse. On the desktop, arrow keys and the mouse wheel may not reach the wallpaper.</p>' : '<span>Keyboard</span><p><kbd>←</kbd><kbd>→</kbd> Column <kbd>↑</kbd><kbd>↓</kbd> Work <kbd>Enter</kbd> Open <kbd>/</kbd> Search <kbd>Esc</kbd> Back</p>'}</div><div class="settings-bottom">${!isWallpaper && document.fullscreenEnabled ? '<button data-action="fullscreen">Full screen <span>↗</span></button>' : ''}<button data-action="restart">Replay intro <span>↻</span></button></div><div class="modal-bottom"><span>Set in MiSans (Xiaomi) <a href="${assetUrl("fonts/MiSans-license.pdf")}" target="_blank" rel="noopener">Font license</a></span><span>Shuhang Chen</span></div>`;
+  return `<h2>Settings<small>Display and sound</small></h2>${isWallpaper ? '<p class="wallpaper-settings-note">Settings are read from Wallpaper Engine on every launch. Changes here last only for this session; to keep them, adjust the wallpaper properties in Wallpaper Engine.</p>' : ""}<div class="settings-list">${themeSettingsMarkup(prefs.colorTheme === "dark")}${!isWallpaper ? `<label><div><strong>Super performance</strong><span>Lowers 3D quality and resolution while keeping full motion; turning it off restores your quality settings</span></div><input type="checkbox" data-pref="superPerformance" ${prefs.superPerformance ? "checked" : ""}/><i class="toggle"></i></label>` : ""}${workbench?.settingsMarkup() ?? ""}${audioSettingsMarkup(prefs)}</div>${motionPreferenceNoteMarkup()}${motionSettingsMarkup(prefs.motion, prefs.motionPreset)}${qualityMarkup(prefs.rendering)}${pwaSettingsMarkup()}<div class="settings-shortcuts">${isWallpaper ? '<span>Desktop controls</span><p>Drag or use the on-screen buttons to browse. On the desktop, arrow keys and the mouse wheel may not reach the wallpaper.</p>' : '<span>Keyboard</span><p><kbd>←</kbd><kbd>→</kbd> Column <kbd>↑</kbd><kbd>↓</kbd> Work <kbd>Enter</kbd> Open <kbd>/</kbd> More games <kbd>Esc</kbd> Back</p>'}</div><div class="settings-bottom">${!isWallpaper && document.fullscreenEnabled ? '<button data-action="fullscreen">Full screen <span>↗</span></button>' : ''}<button data-action="restart">Replay intro <span>↻</span></button></div><div class="modal-bottom"><span>Set in MiSans (Xiaomi) <a href="${assetUrl("fonts/MiSans-license.pdf")}" target="_blank" rel="noopener">Font license</a></span><span>Shuhang Chen</span></div>`;
 }
 
 document.addEventListener("input", (e) => {
@@ -804,13 +840,14 @@ document.addEventListener("click", (e) => {
     setMode("archive");
     audio.play("back");
   }
-  if (action === "search" || action === "saved" || action === "settings" || action === "experiments") {
+  if (action === "experiments") { el.focus({ preventScroll: true }); openLibrary(); }
+  if (action === "search" || action === "saved" || action === "settings") {
     el.focus({ preventScroll: true });
     openModal(action);
   }
   if (action === "close-modal") closeModal();
   if (action === "reset-search") {
-    modal = modal === "experiments" ? "experiments" : "search";
+    modal = "search";
     searchQuery = "";
     filter = "All";
     renderModal();
@@ -841,7 +878,7 @@ attachPadInput({
   confirm() {
     lastInput = performance.now();
     if (!started || $("#stage").dataset.intro || mode === "boot") padKey("Enter");
-    else if (projectPage.isOpen) padKey("Enter");
+    else if (projectPage.isOpen || library.isOpen) padKey("Enter");
     else if (profilePage.isOpen || modal) return;
     else if (mode === "archive") openFile();
   },
@@ -864,6 +901,10 @@ document.addEventListener("keydown", (e) => {
   }
   if (profilePage.isOpen) {
     if (e.key === "Escape") { e.preventDefault(); if (profilePage.close()) audio.play("page-close"); }
+    return;
+  }
+  if (library.isOpen) {
+    if (library.handleKey(e)) e.preventDefault();
     return;
   }
   if (playground?.active && !modal) {
@@ -904,7 +945,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "/") {
     e.preventDefault();
     if (mode === "boot") setMode("archive");
-    openModal("experiments");
+    openLibrary();
   }
   if (e.key === "ArrowLeft" && mode !== "boot") {
     e.preventDefault();
@@ -951,7 +992,8 @@ function frame(ms: number) {
   const time = ms / 1000;
   const theme = scene?.themeAmount ?? (prefs.colorTheme === "dark" ? 1 : 0);
   paintTheme(theme);
-  scene?.setDustVisible(mode === "archive" && !projectPage.isOpen && !profilePage.isOpen && !modal);
+  scene?.setDustVisible(mode === "archive" && !projectPage.isOpen && !profilePage.isOpen && !library.isOpen && !modal);
+  if (library.isOpen) library.update(scene?.workspaceProgress ?? 1, scene?.screenRect() ?? null, projectPage.covering);
   playground?.tick(time);
   const cinema = undefined;
   wallpaperEffects?.update(time, motionIsReduced(), motionActive("pointerParallax"));

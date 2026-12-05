@@ -27,6 +27,11 @@ export class ConsoleSetup {
   readonly slotLocal = new THREE.Vector3(8.675, 2.4, 0.05);
   readonly screenLocal = new THREE.Vector3(4.2, 2.75, -3.035);
   screenHeight = 3.6;
+  /** Width over height of the screen, from the model. */
+  screenAspect = 16 / 9;
+  /** What the workspace shows: the profile's particle portrait, or the game library's backdrop. */
+  workspaceKind: "profile" | "library" = "profile";
+  libraryArt: HTMLImageElement | null = null;
   private monitor = new THREE.Group();
   private controller = new THREE.Group();
   private controllerPivot = new THREE.Vector3(-.2, .36, .75);
@@ -114,6 +119,7 @@ export class ConsoleSetup {
         const box = new THREE.Box3().setFromObject(o);
         this.screenLocal.copy(box.getCenter(new THREE.Vector3())).add(SETUP_ORIGIN);
         this.screenHeight = box.max.y - box.min.y;
+        this.screenAspect = (box.max.x - box.min.x) / this.screenHeight;
       } else {
         const standard = o.name.startsWith('Controller_') ? source.clone() : new THREE.MeshStandardMaterial({ color: source.color, roughness: source.roughness, metalness: source.metalness });
         if (o.name === "Slot_Light") {
@@ -255,7 +261,8 @@ export class ConsoleSetup {
     if (this.light) this.light.emissiveIntensity = power * (0.7 + reading * (1.5 + 1.2 * Math.sin(insert * 110)));
     this.animateDesk(time, lift);
     this.lamp.intensity = Math.max(2.4 * THREE.MathUtils.smoothstep(insert, 0.02, 0.2) * (1 - THREE.MathUtils.smoothstep(insert, 0.85, 1)), 1.6 * presence * lift);
-    if (workspace > .001) this.drawPlayer(workspace, viewportAspect);
+    if (workspace > .001 && this.workspaceKind === "library") this.drawLibrary(workspace);
+    else if (workspace > .001) this.drawPlayer(workspace, viewportAspect);
     else this.draw(insert, record);
     this.glow.intensity = this.glowLevel * presence;
   }
@@ -350,6 +357,34 @@ export class ConsoleSetup {
     if (art && handoff) {
       c.globalAlpha = handoff;
       drawCover(c, art, 0, 0, w, h);
+    }
+    c.restore();
+    this.readGlow();
+  }
+
+  /**
+   * Under the game library (src/game-library.ts): the same dark backdrop and dimmed artwork the
+   * menu shows, so the screen wakes into it and the desk light follows the selected game.
+   */
+  private drawLibrary(progress: number) {
+    progress = Math.round(progress * 120) / 120;
+    const art = this.libraryArt;
+    const key = `library|${progress}|${art?.src ?? ""}`;
+    if (key === this.drawn) return;
+    this.drawn = key;
+    const c = this.canvas.getContext("2d")!, w = this.canvas.width, h = this.canvas.height;
+    c.fillStyle = "#07090c";
+    c.fillRect(0, 0, w, h);
+    const wake = THREE.MathUtils.smoothstep(progress, PLAYER_WAKE_START, .52);
+    c.save();
+    c.globalAlpha = wake;
+    c.fillStyle = "#0e1016";
+    c.fillRect(0, 0, w, h);
+    if (art?.complete && art.naturalWidth) {
+      c.globalAlpha = wake * .42;
+      c.filter = "blur(28px)";
+      drawCover(c, art, -40, -40, w + 80, h + 80);
+      c.filter = "none";
     }
     c.restore();
     this.readGlow();

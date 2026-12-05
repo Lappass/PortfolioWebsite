@@ -6,7 +6,6 @@
 .experiment-stack { width: 34px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.3; flex: none; }
 .experiments-entry:hover { color: var(--theme-accent); }
 .system-footer .footer-preferences { font-size: 10px; color: var(--theme-muted); }
-.experiments-modal .result-row { min-height: 72px; }
 @media(max-width:700px) {
  .experiments-entry { right: var(--edge,20px); bottom: 104px; gap: 12px; }
  .experiments-entry strong { font-size: 12px; }
