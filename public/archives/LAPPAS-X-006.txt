@@ -1,10 +1,10 @@
-﻿Other project (placeholder)
-Placeholder for a small game or side project
+﻿Mr. Inmes
+A detective game where you build masks to question suspects
 
-Shuhang Chen · Personal · To be filled in · 2026 · Placeholder
+Shuhang Chen · Solo project · Unity · C# · 2026
 
-This entry is a placeholder. It will hold a small project that is not one of the four main games, such as a game jam entry, a class prototype or a tool. It needs a title, one line about what it is, a short description, a picture and a link to play it or read more. Until then it only shows that this space exists.
+Mr. Inmes is a detective game played across an interrogation desk. Before questioning a suspect, the player puts a mask together from pieces, picking an identity and an emotion, and wears it in the room. Each mask opens different questions and gets different reactions, and the contradictions between the answers point to what really happened. Symbols on the mask show which identity and emotion the player is using.
 
-- Placeholder: one line about what I learned or tried here.
+- The mask works as the dialogue menu: what the player can ask depends on the face they built.
 
-Link: https://github.com/Lappass
+Link: https://lappas.itch.io/mr-inmes

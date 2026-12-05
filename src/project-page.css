@@ -178,6 +178,17 @@
   text-decoration: none;
 }
 .pg-end a + a { border-top: 1px solid var(--pp-line); }
+/* The smaller games, under a main game's page. The id outranks the site-wide link colour on dark surfaces. */
+.pg-more { max-width: 1440px; margin: 0 auto; padding: clamp(56px, 9vh, 104px) var(--pp-edge) clamp(48px, 8vh, 88px); box-sizing: border-box; }
+.pg-more h2 { margin: 0 0 24px; font-size: clamp(28px, 3vw, 44px); line-height: 1.1; font-weight: 600; }
+.pg-more ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); margin: 0; padding: 0; list-style: none; }
+#project-page .pg-more a { display: flex; flex-direction: column; gap: 6px; color: var(--pp-ink); text-decoration: none; }
+.pg-more img, .pg-more-blank { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 6px; background: var(--pp-line); outline: 1px solid var(--pp-line); outline-offset: -1px; transition: opacity 0.2s; }
+.pg-more strong { font-size: 16px; font-weight: 600; line-height: 1.3; transition: color 0.2s; }
+.pg-more a span:last-child { font-size: 13px; line-height: 1.45; color: var(--pp-muted); }
+.pg-more a:hover strong, .pg-more a:focus-visible strong { color: var(--pp-accent); }
+.pg-more a:hover img { opacity: 0.86; }
+@media (max-width: 860px) { .pg-more ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pg-end a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--pp-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 /* The colour sits on the text, not the link, so the site's dark-theme link colour doesn't reach it. */
 .pg-end-name, .pg-end-go { color: var(--pp-ink); }

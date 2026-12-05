@@ -1,0 +1,10 @@
+﻿EyeStone
+A 2D adventure card game where you can cheat
+
+Shuhang Chen · Programmer, team of four · GameMaker · 2024
+
+EyeStone is a 2D adventure card game that four of us made as the final project for Intro to Game Development in spring 2024. The player is a girl pulled into a strange game that a boy created. Cards are played with a click, the enemy's cards can be swiped with a right click, and a middle click taps one of the player's own. The game also lets the player cheat, and asks whether cheating gets them anything.
+
+- I was one of the two programmers on the team.
+
+Link: https://daniel-huang.itch.io/eyestone

@@ -1,5 +1,5 @@
 import "./project-page.css";
-import type { ArchiveRecord, CaseStudyMedia, CaseStudySection } from "./data";
+import { records, featuredFiles, type ArchiveRecord, type CaseStudyMedia, type CaseStudySection } from "./data";
 import { escapeHtml } from "./html";
 import { logo } from "./brand";
 import { paintArtwork } from "./case-art";
@@ -12,6 +12,7 @@ import { bookMarkup, PhotoBook } from "./photo-book";
 /** The address as people say it: no scheme, no "www.", no trailing slash. */
 const shortUrl = (url: string) => { try { const u = new URL(url); return `${u.hostname.replace(/^www\./, "")}${u.pathname}`.replace(/\/$/, ""); } catch { return url; } };
 
+const hostOf = (url: string) => { try { return new URL(url).hostname; } catch { return ""; } };
 const heroArt = new Map<string, string>();
 type ScreenRect = { left: number; top: number; right: number; bottom: number; quad?: [number, number][] };
 const LIFT_MS = 1100;
@@ -282,6 +283,7 @@ export class ProjectPage {
         ${this.sections.map((s, i) => this.sectionMarkup(record, s, i)).join("")}
         ${links.length ? `<nav class="pg-end" aria-label="Links">${links.map((link) => `<a href="${e(link.url)}" target="_blank" rel="noopener noreferrer"><span class="pg-end-name">${contactIcon(link.label)}<strong>${e(link.label)}</strong></span><span class="pg-end-url">${e(shortUrl(link.url))}</span><span class="pg-end-go" aria-hidden="true">↗</span></a>`).join("")}</nav>` : ""}
       </main>
+      ${this.moreMarkup(record)}
       <footer class="pp-next"><button type="button" data-page="next"><span>Next</span><strong>${e(next.title)} →</strong></button></footer>
       <nav class="pg-dots" aria-label="Sections"><button type="button" data-page="go" data-to="cover" title="Top" aria-label="Top"></button>${this.sections.map((s) => `<button type="button" data-page="go" data-to="${e(s.id)}" title="${e(s.heading)}" aria-label="${e(s.heading)}"></button>`).join("")}</nav>`;
     if (this.cover) {
@@ -313,6 +315,19 @@ export class ProjectPage {
     });
   }
 
+  /** At the foot of each main game's page: the smaller games, newest first, each opening its own page. */
+  private moreMarkup(r: ArchiveRecord) {
+    if (!featuredFiles.some((i) => records[i].id === r.id)) return "";
+    const games = records.filter((g, i) => !featuredFiles.includes(i) && g.category === "Games")
+      .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+    if (!games.length) return "";
+    const e = escapeHtml;
+    return `<section class="pg-more" aria-labelledby="pg-more-title"><h2 id="pg-more-title">More games</h2><ul>${games.map((g) => {
+      const pic = g.cover ?? g.hero ?? g.gallery?.[0]?.src;
+      return `<li><a href="${workHash(g.id)}">${pic ? `<img src="${media(pic)}" alt="" loading="lazy" decoding="async">` : "<span class=\"pg-more-blank\"></span>"}<strong>${e(g.title)}</strong><span>${e(g.en)}</span></a></li>`;
+    }).join("")}</ul></section>`;
+  }
+
   /** The blocks below the cover, in reading order. */
   private sectionsFor(r: ArchiveRecord): Section[] {
     const out: Section[] = [];
@@ -331,13 +346,15 @@ export class ProjectPage {
   private introMarkup(r: ArchiveRecord) {
     const e = escapeHtml;
     const facts = r.study ? r.study.facts.map((f) => f.value) : [r.department, r.lead, r.date];
-    const button = (has: boolean, label: string, inner: string) => has ? inner : `<span class="pg-off">${label} · not yet</span>`;
+    // Small projects that live on itch.io: Play goes there, and nothing is shown as "not yet".
+    const itch = r.unity ? undefined : r.links?.find((l) => /(^|\.)itch\.io$/.test(hostOf(l.url)))?.url;
+    const button = (has: boolean, label: string, inner: string) => has ? inner : itch ? "" : `<span class="pg-off">${label} · not yet</span>`;
     return `<div class="pg-intro">
       <p class="pg-en">${e(r.en)}</p>
       <p class="pg-pitch">${e(r.study?.pitch ?? r.abstract)}</p>
       <p class="pg-facts">${facts.map(e).join(" · ")}</p>
       <div class="pg-actions">
-        ${button(Boolean(r.unity), "Play", `<button type="button" data-page="go" data-to="play">Play</button>`)}
+        ${itch ? `<a href="${e(itch)}" target="_blank" rel="noopener noreferrer">Play on itch.io ↗</a>` : button(Boolean(r.unity), "Play", `<button type="button" data-page="go" data-to="play">Play</button>`)}
         ${button(Boolean(r.trailer ?? r.video), "Trailer", `<button type="button" data-page="go" data-to="trailer">Trailer</button>`)}
         ${r.playthrough ? `<button type="button" data-page="go" data-to="playthrough">Full playthrough</button>` : ""}
         ${button(Boolean(r.download), "Download", `<a href="${e(r.download?.url ?? "")}" target="_blank" rel="noopener noreferrer">Download${r.download?.size ? ` · ${e(r.download.size)}` : ""}</a>`)}

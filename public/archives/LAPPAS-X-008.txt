@@ -1,0 +1,10 @@
+﻿Forest Karts
+A kart racing game on forest roads
+
+Shuhang Chen · Team of four · Unity · C# · 2025
+
+Forest Karts is a kart racing game made by a team of four for Major Studio in fall 2025. Races run on hill and forest roads with up to eighteen karts, and each race has its own conditions, such as a wet track or popcorn falling as rain. The player picks a racer, drives two laps and sees the results table at the end. It plays in the browser, but the Windows build runs best.
+
+- Each race is announced with its weather, laps and number of racers before the start.
+
+Link: https://lappas.itch.io/forest-karts

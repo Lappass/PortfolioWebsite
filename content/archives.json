@@ -7,8 +7,7 @@
   ],
   "categories": [
     "Games",
-    "Photography",
-    "Other"
+    "Photography"
   ],
   "records": [
     {
@@ -1857,22 +1856,166 @@
     },
     {
       "id": "X-006",
-      "title": "Other project (placeholder)",
-      "en": "Placeholder for a small game or side project",
-      "department": "Personal",
-      "category": "Other",
+      "title": "Mr. Inmes",
+      "en": "A detective game where you build masks to question suspects",
+      "department": "Solo project",
+      "category": "Games",
       "date": "2026",
-      "lead": "To be filled in",
-      "status": "Placeholder",
-      "abstract": "This entry is a placeholder. It will hold a small project that is not one of the four main games, such as a game jam entry, a class prototype or a tool. It needs a title, one line about what it is, a short description, a picture and a link to play it or read more. Until then it only shows that this space exists.",
+      "lead": "Unity · C#",
+      "abstract": "Mr. Inmes is a detective game played across an interrogation desk. Before questioning a suspect, the player puts a mask together from pieces, picking an identity and an emotion, and wears it in the room. Each mask opens different questions and gets different reactions, and the contradictions between the answers point to what really happened. Symbols on the mask show which identity and emotion the player is using.",
       "findings": [
-        "Placeholder: one line about what I learned or tried here."
+        "The mask works as the dialogue menu: what the player can ask depends on the face they built."
       ],
-      "source": "https://github.com/Lappass",
+      "source": "https://lappas.itch.io/mr-inmes",
+      "cover": "works/x-006/shot-1.jpg",
       "gallery": [
         {
-          "src": "assets/placeholders/photo.svg",
-          "caption": "Screenshot"
+          "src": "works/x-006/shot-1.jpg",
+          "caption": "A suspect across the desk."
+        },
+        {
+          "src": "works/x-006/cover.jpg",
+          "caption": "Cover art."
+        }
+      ],
+      "links": [
+        {
+          "label": "itch.io",
+          "url": "https://lappas.itch.io/mr-inmes"
+        }
+      ]
+    },
+    {
+      "id": "X-007",
+      "title": "Cooked: Order Up!",
+      "en": "A rhythm cooking game with a rabbit chef",
+      "department": "Programmer, team of eight",
+      "category": "Games",
+      "date": "2026",
+      "lead": "Windows",
+      "abstract": "Cooked: Order Up! is a 2.5D rhythm game. The player is a rabbit chef in a round kitchen, and orders for dishes from around the world keep coming in. Each cooking step is a short combo on W, A, S and D played to the music, so chopping, frying and plating all happen on the beat, and every hit is rated. A shift ends with a score and a rank.",
+      "findings": [
+        "I was one of the two programmers on a team of eight."
+      ],
+      "source": "https://cynthia-chen.itch.io/cooked-order-up",
+      "cover": "works/x-007/cover.jpg",
+      "hero": "works/x-007/shot-4.jpg",
+      "gallery": [
+        {
+          "src": "works/x-007/shot-2.jpg",
+          "caption": "The kitchen, with a burrito order on the left."
+        },
+        {
+          "src": "works/x-007/shot-3.jpg",
+          "caption": "Frying on the beat."
+        },
+        {
+          "src": "works/x-007/shot-4.jpg",
+          "caption": "Plating sushi."
+        },
+        {
+          "src": "works/x-007/shot-5.jpg",
+          "caption": "End of a shift: score and rank."
+        }
+      ],
+      "links": [
+        {
+          "label": "itch.io",
+          "url": "https://cynthia-chen.itch.io/cooked-order-up"
+        }
+      ]
+    },
+    {
+      "id": "X-008",
+      "title": "Forest Karts",
+      "en": "A kart racing game on forest roads",
+      "department": "Team of four",
+      "category": "Games",
+      "date": "2025",
+      "lead": "Unity · C#",
+      "abstract": "Forest Karts is a kart racing game made by a team of four for Major Studio in fall 2025. Races run on hill and forest roads with up to eighteen karts, and each race has its own conditions, such as a wet track or popcorn falling as rain. The player picks a racer, drives two laps and sees the results table at the end. It plays in the browser, but the Windows build runs best.",
+      "findings": [
+        "Each race is announced with its weather, laps and number of racers before the start."
+      ],
+      "source": "https://lappas.itch.io/forest-karts",
+      "cover": "works/x-008/shot-1.jpg",
+      "hero": "works/x-008/shot-3.jpg",
+      "gallery": [
+        {
+          "src": "works/x-008/shot-3.jpg",
+          "caption": "Forest Arena before the start: wet, two laps, 18 racers."
+        },
+        {
+          "src": "works/x-008/shot-4.jpg",
+          "caption": "Picking a racer."
+        },
+        {
+          "src": "works/x-008/shot-2.jpg",
+          "caption": "On the road."
+        },
+        {
+          "src": "works/x-008/shot-1.jpg",
+          "caption": "Results after the race."
+        }
+      ],
+      "links": [
+        {
+          "label": "itch.io",
+          "url": "https://lappas.itch.io/forest-karts"
+        }
+      ]
+    },
+    {
+      "id": "X-009",
+      "title": "Hue",
+      "en": "A study of the colour mechanic from Hue",
+      "department": "Solo project",
+      "category": "Games",
+      "date": "2024",
+      "lead": "Unity · C#",
+      "abstract": "Hue is a short study I made of the colour mechanic from the game Hue by Fiddlesticks. The world is grey, and the player picks a colour with the left mouse button. Anything in that colour fades into the background, so a wall in the chosen colour stops blocking the way and a platform in it stops holding the player up. The build has one tower room with stairs, a ladder and a character to talk to.",
+      "findings": [
+        "A study of an existing game's mechanic, not an original design."
+      ],
+      "source": "https://lappas.itch.io/hue",
+      "cover": "works/x-009/cover.jpg",
+      "gallery": [
+        {
+          "src": "works/x-009/cover.jpg",
+          "caption": "Cover art."
+        }
+      ],
+      "links": [
+        {
+          "label": "itch.io",
+          "url": "https://lappas.itch.io/hue"
+        }
+      ]
+    },
+    {
+      "id": "X-010",
+      "title": "EyeStone",
+      "en": "A 2D adventure card game where you can cheat",
+      "department": "Programmer, team of four",
+      "category": "Games",
+      "date": "2024",
+      "lead": "GameMaker",
+      "abstract": "EyeStone is a 2D adventure card game that four of us made as the final project for Intro to Game Development in spring 2024. The player is a girl pulled into a strange game that a boy created. Cards are played with a click, the enemy's cards can be swiped with a right click, and a middle click taps one of the player's own. The game also lets the player cheat, and asks whether cheating gets them anything.",
+      "findings": [
+        "I was one of the two programmers on the team."
+      ],
+      "source": "https://daniel-huang.itch.io/eyestone",
+      "cover": "works/x-010/cover.jpg",
+      "gallery": [
+        {
+          "src": "works/x-010/cover.jpg",
+          "caption": "Cover art."
+        }
+      ],
+      "links": [
+        {
+          "label": "itch.io",
+          "url": "https://daniel-huang.itch.io/eyestone"
         }
       ]
     }

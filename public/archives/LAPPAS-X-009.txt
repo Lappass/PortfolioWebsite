@@ -1,0 +1,10 @@
+﻿Hue
+A study of the colour mechanic from Hue
+
+Shuhang Chen · Solo project · Unity · C# · 2024
+
+Hue is a short study I made of the colour mechanic from the game Hue by Fiddlesticks. The world is grey, and the player picks a colour with the left mouse button. Anything in that colour fades into the background, so a wall in the chosen colour stops blocking the way and a platform in it stops holding the player up. The build has one tower room with stairs, a ladder and a character to talk to.
+
+- A study of an existing game's mechanic, not an original design.
+
+Link: https://lappas.itch.io/hue
