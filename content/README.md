@@ -109,6 +109,6 @@
 
 ## 其他作品与个人页照片
 
-- 不在 `featured` 里的作品就是「其他作品」：首页右上角出现 More games 按钮（没有这类作品时不显示，键盘按 `/` 也能打开）：镜头推到桌上的显示器，屏幕里是一个游戏库（`src/game-library.ts`），封面卡片按 Games 在前、其余在后、同类按 `date` 倒序排，顶上的分段按钮只列出其中用到的分类；右侧详情栏轮播这件作品的 `gallery`，卡片图用 `cover`，缺省用 `hero` 或 `gallery` 第一张。手机和平板上这个游戏库直接铺满窗口。其中分类为 `Games` 的，还会在四个主项目页末尾排成一排 More games（按 `date` 倒序，图用 `cover`，缺省用 `hero` 或 `gallery` 第一张），点了打开它自己的作品页。放在 itch.io 上的作品，在 `links` 里写一条 `{ "label": "itch.io", "url": "..." }`，封面上的按钮就变成 Play on itch.io。分类为 `Photography` 的作品打开后是一本能翻页的小册子（`src/photo-book.ts`）：`gallery` 第一张做封面，之后按照片横竖自动排版（竖图占满一页，横图轮流跨两页、两页各一张、留白里一张小图），最后一页列出每张照片和所在页码。照片顺序就是 `gallery` 的顺序，每张写 `caption`（地点、年份）。
+- 不在 `featured` 里的作品就是「其他作品」：首页右上角出现 More games 按钮（没有这类作品时不显示，键盘按 `/` 也能打开）：镜头推进桌上的显示器，然后是一整页封面墙（`src/game-library.ts`），封面按 Games 在前、其余在后、同类按 `date` 倒序排，顶上的分类只列出其中用到的；封面用 `cover`，缺省用 `hero` 或 `gallery` 第一张，选中时依次播放 `gallery` 里的截图（不含封面和占位图，最多四张），页面的颜色也取自这张封面。手机和平板上封面墙直接铺满窗口。其中分类为 `Games` 的，还会在四个主项目页末尾排成一排 More games（按 `date` 倒序，图用 `cover`，缺省用 `hero` 或 `gallery` 第一张），点了打开它自己的作品页。放在 itch.io 上的作品，在 `links` 里写一条 `{ "label": "itch.io", "url": "..." }`，封面上的按钮就变成 Play on itch.io。分类为 `Photography` 的作品打开后是一本能翻页的小册子（`src/photo-book.ts`）：`gallery` 第一张做封面，之后按照片横竖自动排版（竖图占满一页，横图轮流跨两页、两页各一张、留白里一张小图），最后一页列出每张照片和所在页码。照片顺序就是 `gallery` 的顺序，每张写 `caption`（地点、年份）。
 - X-005（摄影）和 X-006（其他项目）目前是占位，等素材到了直接改写这两条，不要删掉再新建，编号保持不变。
 - `profile.json` 的 `tagline` 是名字下面的一句话；`photos` 是个人页「经历」下面的一排照片，每项 `{ "src": "assets/...", "alt": "描述", "caption": "可选" }`，照片按 3:4 竖图显示，一排放三到四张。占位图在 `public/assets/placeholders/photo.svg`。

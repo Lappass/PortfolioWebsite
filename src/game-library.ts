@@ -1,35 +1,50 @@
 import { records, experimentFiles, type ArchiveRecord } from "./data";
 import { escapeHtml } from "./html";
 import { isWeb } from "./video";
-import { hudQuadMatrix } from "./hud-projection";
 import type { Sound } from "./audio";
 import "./game-library.css";
 
-/** Client-pixel corners of the monitor screen (top-left, top-right, bottom-right, bottom-left). */
+/** Client-pixel corners of a box (top-left, top-right, bottom-right, bottom-left), for a page to grow from. */
 type Quad = [number, number][];
 export type LibraryRect = { left: number; top: number; right: number; bottom: number; quad: Quad };
 
-/** The menu is laid out at this width and mapped onto the screen's four corners. */
-const W = 1280;
-const COLUMNS = 3;
 const e = escapeHtml;
 const media = (value: string) => (isWeb(value) ? value : `${import.meta.env.BASE_URL}${value.replace(/^\//, "")}`);
 const picture = (r: ArchiveRecord) => r.cover ?? r.hero ?? r.gallery?.[0]?.src;
-const itchOf = (r: ArchiveRecord) => r.links?.find((l) => /(^|\.)itch\.io$/i.test(new URL(l.url, location.href).hostname))?.url;
+/** Screenshots to play through on the chosen cover: the gallery, without the cover itself or placeholders. */
+const shotsOf = (r: ArchiveRecord) => [...new Set((r.gallery ?? []).map((g) => g.src))].filter((src) => src !== picture(r) && !/placeholders\//.test(src)).slice(0, 4);
+/** A light, readable accent from a picture's average colour. */
+function accentOf(image: HTMLImageElement) {
+  const c = Object.assign(document.createElement("canvas"), { width: 8, height: 8 }).getContext("2d", { willReadFrequently: true })!;
+  c.drawImage(image, 0, 0, 8, 8);
+  const d = c.getImageData(0, 0, 8, 8).data;
+  let r = 0, g = 0, b = 0, w = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    // Favour coloured pixels over greys, so a dark cover with one bright colour keeps it.
+    const max = Math.max(d[i], d[i + 1], d[i + 2]), min = Math.min(d[i], d[i + 1], d[i + 2]);
+    const weight = 0.15 + (max - min) / 255;
+    r += d[i] * weight; g += d[i + 1] * weight; b += d[i + 2] * weight; w += weight;
+  }
+  r /= w * 255; g /= w * 255; b /= w * 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+  let h = 0;
+  const sat = max === min ? 0 : (max - min) / (1 - Math.abs(2 * l - 1));
+  if (max !== min) h = max === r ? ((g - b) / (max - min)) % 6 : max === g ? (b - r) / (max - min) + 2 : (r - g) / (max - min) + 4;
+  return `hsl(${Math.round(((h * 60) + 360) % 360)} ${Math.round(Math.min(.72, Math.max(.28, sat)) * 100)}% 72%)`;
+}
 const ease = (from: number, to: number, x: number) => {
   const t = Math.max(0, Math.min(1, (x - from) / (to - from)));
   return t * t * (3 - 2 * t);
 };
 
 /**
- * More games: the smaller works as a game library running on the desk monitor. On a wide screen the
- * camera pushes in on the monitor and this menu is projected onto its screen; on phones and without
- * 3D it fills the window instead. Arrow keys or a controller move the selection, Enter opens a work's
- * page (which grows out of the selected card), Esc goes back to the shelf.
+ * More games: the smaller works as a wall of covers. On a wide screen the camera first goes into the
+ * desk monitor, as for About me, and the page takes over once the screen fills the window; on phones
+ * and without 3D it simply opens. Arrow keys, the mouse or a controller choose, Enter or a click opens a
+ * work's page (which grows out of its cover), Esc goes back to the shelf.
  */
 export class GameLibrary {
   private root = document.createElement("div");
-  private screen!: HTMLElement;
   private works = experimentFiles
     .map((index) => ({ index, r: records[index] }))
     // Games first, then the rest (photos); newest first within each.
@@ -40,19 +55,19 @@ export class GameLibrary {
   private at = 0;
   private zone: "grid" | "tabs" = "grid";
   private state: "closed" | "open" | "closing" = "closed";
-  private projected = false;
+  /** Waits for the camera to reach the screen before showing. */
+  private throughScreen = false;
   private reveal = 0;
-  private height = W / (16 / 9);
-  private images = new Map<string, HTMLImageElement>();
-  private clockTimer = 0;
-  private slideTimer = 0;
-  /** Reduced motion: no slideshow. */
-  private still = false;
   private returnFocus: HTMLElement | null = null;
+  /** Reduced motion: the chosen cover stays still. */
+  private still = false;
+  private shotTimer = 0;
+  private accents = new Map<string, string>();
 
   constructor(private handlers: {
     open: (index: number, from: LibraryRect | null) => void;
     close: () => void;
+    /** The chosen game's art, which the monitor shows as the camera goes in. */
     art: (image: HTMLImageElement | null) => void;
     sound: (name: Sound) => void;
   }) {
@@ -63,125 +78,108 @@ export class GameLibrary {
     this.root.setAttribute("aria-label", "More games");
     document.body.append(this.root);
     this.root.addEventListener("click", (event) => {
-      const target = event.target as HTMLElement;
-      // Outside the monitor: back to the shelf, as with any dialog backdrop.
-      if (target === this.root) { this.handlers.close(); return; }
-      const button = target.closest<HTMLElement>("[data-gl]");
-      if (!button) return;
+      const button = (event.target as HTMLElement).closest<HTMLElement>("[data-gl]");
+      if (!button || !this.interactive) return;
       const action = button.dataset.gl;
       if (action === "tab") this.setTab(button.dataset.tab!);
-      if (action === "card") {
-        const i = Number(button.dataset.i);
-        // Without the side panel (narrow windows) a tap opens straight away.
-        const panel = this.root.querySelector<HTMLElement>(".gl-detail");
-        if (i === this.at || !panel?.offsetParent) { this.select(i, false); this.openSelected(); }
-        else this.select(i);
-      }
-      if (action === "open") this.openSelected();
+      if (action === "card") { this.select(Number(button.dataset.i), false); this.openSelected(); }
       if (action === "close") this.handlers.close();
     });
     this.root.addEventListener("pointerover", (event) => {
-      if (!this.interactive) return;
+      if (!this.interactive || matchMedia("(hover: none)").matches) return;
       const card = (event.target as HTMLElement).closest<HTMLElement>('[data-gl="card"]');
-      if (card && Number(card.dataset.i) !== this.at) this.select(Number(card.dataset.i), false);
+      if (card) this.select(Number(card.dataset.i), false, false);
     });
   }
 
   get isOpen() { return this.state !== "closed"; }
-  private get interactive() { return this.state === "open" && (!this.projected || this.reveal > .9); }
+  private get interactive() { return this.state === "open" && this.reveal > .9; }
 
-  open(options: { projected: boolean; aspect: number; instant: boolean }) {
+  open(options: { throughScreen: boolean; instant: boolean }) {
     if (this.state === "open") return;
     this.returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    this.projected = options.projected;
+    this.throughScreen = options.throughScreen && !options.instant;
     this.still = options.instant;
-    this.height = Math.round(W / (options.aspect || 16 / 9));
     this.tab = "All";
     this.shown = this.works;
     this.at = 0;
     this.zone = "grid";
     this.state = "open";
-    this.reveal = this.projected ? 0 : 1;
+    this.reveal = this.throughScreen ? 0 : 1;
     this.render();
     this.root.hidden = false;
-    this.root.classList.toggle("gl-projected", this.projected);
-    this.root.classList.toggle("gl-flat", !this.projected);
+    this.root.scrollTop = 0;
     this.root.classList.toggle("gl-instant", options.instant);
     this.root.classList.remove("gl-shown", "gl-covered");
-    if (!this.projected) requestAnimationFrame(() => this.root.classList.add("gl-shown"));
-    this.syncArt();
-    this.tick();
-    if (!this.projected) this.focusCurrent();
+    this.light();
+    if (!this.throughScreen) requestAnimationFrame(() => { this.root.classList.add("gl-shown"); this.focusCurrent(); });
   }
 
-  /** Starts the way back; the scene's camera leaves the monitor while the menu fades. */
+  /** Starts the way back: the page fades, then the camera leaves the monitor. */
   close(instant = false) {
     if (this.state !== "open") return;
     this.state = "closing";
+    clearTimeout(this.shotTimer);
     this.root.classList.remove("gl-shown");
-    clearTimeout(this.clockTimer);
-    clearTimeout(this.slideTimer);
-    if (instant || !this.projected) {
-      window.setTimeout(() => this.finishClose(), instant ? 0 : 260);
-    }
+    window.setTimeout(() => this.finishClose(), instant ? 0 : 280);
     this.returnFocus?.focus({ preventScroll: true });
   }
   private finishClose() {
+    if (this.state !== "closing") return;
     this.state = "closed";
     this.root.hidden = true;
-    this.root.style.removeProperty("--gl-reveal");
     this.handlers.art(null);
   }
 
   /**
-   * Called every frame while open. `progress` is how far the camera is into the desk (0–1), `rect`
-   * the screen in client pixels, `covered` whether a work's page is on top.
+   * Called every frame while open: `progress` is how far the camera is into the monitor (0–1),
+   * `covered` whether a work's page is on top.
    */
-  update(progress: number, rect: LibraryRect | null, covered: boolean) {
+  update(progress: number, covered: boolean) {
     if (this.state === "closed") return;
     this.root.classList.toggle("gl-covered", covered);
-    if (!this.projected) return;
-    // The screen wakes first (src/console-setup.ts draws the same backdrop), then the menu comes up on it.
-    this.reveal = ease(.5, .8, progress);
-    this.root.style.setProperty("--gl-reveal", String(this.reveal));
-    this.root.classList.toggle("gl-shown", this.state === "open" && this.reveal > .02);
-    this.root.classList.toggle("gl-live", this.interactive);
-    if (this.state === "closing" && progress <= .5) this.finishClose();
-    if (!rect) return;
-    const quad = rect.quad.map(([x, y]) => ({ x, y }));
-    this.screen.style.transform = `matrix3d(${hudQuadMatrix(W, this.height, quad).join(",")})`;
+    if (!this.throughScreen || this.state !== "open") return;
+    // The screen has filled the window by the end; the page takes over from it.
+    this.reveal = ease(.84, .98, progress);
+    if (this.reveal > .02 && !this.root.classList.contains("gl-shown")) this.root.classList.add("gl-shown");
     if (this.interactive && !this.root.contains(document.activeElement)) this.focusCurrent();
   }
 
-  /** Keys while the library is up; returns whether it used the key. */
+  /** Keys while the page is up; returns whether it used the key. */
   handleKey(event: KeyboardEvent) {
     if (this.state !== "open") return false;
     const key = event.key;
     if (key === "Escape") { this.handlers.close(); return true; }
     if (!this.interactive) return ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", " "].includes(key);
     if (key === "Tab") { this.trapTab(event); return true; }
-    const onLink = (event.target as HTMLElement)?.closest?.("a, [data-gl='open'], [data-gl='close']");
     if (this.zone === "tabs") {
       const i = this.tabs.indexOf(this.tab);
       if (key === "ArrowLeft" || key === "ArrowRight") { this.setTab(this.tabs[Math.max(0, Math.min(this.tabs.length - 1, i + (key === "ArrowLeft" ? -1 : 1)))]); return true; }
-      if (key === "ArrowDown" || key === "Enter") { this.zone = "grid"; this.focusCurrent(); return true; }
+      if (key === "ArrowDown" || key === "Enter" || key === " ") { this.zone = "grid"; this.focusCurrent(); return true; }
       return key === "ArrowUp";
     }
-    if (onLink && (key === "Enter" || key === " ")) return false;
-    const n = this.shown.length;
-    if (key === "ArrowLeft" && this.at % COLUMNS > 0) this.select(this.at - 1);
-    else if (key === "ArrowRight" && this.at % COLUMNS < COLUMNS - 1 && this.at + 1 < n) this.select(this.at + 1);
-    else if (key === "ArrowDown" && this.at + COLUMNS < n) this.select(this.at + COLUMNS);
-    else if (key === "ArrowDown" && Math.floor(this.at / COLUMNS) < Math.floor((n - 1) / COLUMNS)) this.select(n - 1);
-    else if (key === "ArrowUp" && this.at >= COLUMNS) this.select(this.at - COLUMNS);
+    if ((event.target as HTMLElement)?.closest?.("[data-gl='close']") && (key === "Enter" || key === " ")) return false;
+    const n = this.shown.length, columns = this.columns();
+    if (key === "ArrowLeft" && this.at % columns > 0) this.select(this.at - 1);
+    else if (key === "ArrowRight" && this.at % columns < columns - 1 && this.at + 1 < n) this.select(this.at + 1);
+    else if (key === "ArrowDown" && this.at + columns < n) this.select(this.at + columns);
+    else if (key === "ArrowDown" && Math.floor(this.at / columns) < Math.floor((n - 1) / columns)) this.select(n - 1);
+    else if (key === "ArrowUp" && this.at >= columns) this.select(this.at - columns);
     else if (key === "ArrowUp") { this.zone = "tabs"; this.focusCurrent(); this.handlers.sound("ui-tick"); }
     else if (key === "Enter" || key === " ") this.openSelected();
     else return ["ArrowLeft", "ArrowRight", "ArrowDown"].includes(key);
     return true;
   }
 
-  private select(i: number, sound = true) {
-    if (i === this.at || i < 0 || i >= this.shown.length) return;
+  /** Columns as laid out now (the grid narrows on small screens). */
+  private columns() {
+    const grid = this.root.querySelector<HTMLElement>(".gl-grid");
+    return grid ? Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(" ").length) : 3;
+  }
+
+  private select(i: number, sound = true, scroll = true) {
+    if (i < 0 || i >= this.shown.length) return;
+    const changed = i !== this.at || this.zone !== "grid";
     this.at = i;
     this.zone = "grid";
     this.root.querySelectorAll<HTMLElement>(".gl-card").forEach((card, j) => {
@@ -189,11 +187,10 @@ export class GameLibrary {
       card.setAttribute("aria-selected", String(j === i));
       card.tabIndex = j === i ? 0 : -1;
     });
-    this.renderDetail();
-    this.syncArt();
-    if (sound) this.handlers.sound("tick");
+    if (changed && sound) this.handlers.sound("tick");
+    if (changed) this.light();
     this.focusCurrent();
-    this.root.querySelector(".gl-card.on")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (scroll) this.root.querySelector(".gl-card.on")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
   private setTab(tab: string) {
@@ -204,16 +201,68 @@ export class GameLibrary {
     this.handlers.sound("ui-tick");
     this.renderTabs();
     this.renderGrid();
-    this.renderDetail();
-    this.syncArt();
+    this.light();
     this.focusCurrent();
+  }
+
+  /**
+   * The chosen game sets the page's light: its art glows large and soft behind the heading, its own
+   * colour frames the cover and its title, and the cover plays through the game's screenshots.
+   */
+  private light() {
+    const r = this.shown[this.at]?.r;
+    const src = r && picture(r);
+    if (!r || !src) return;
+    const url = media(src);
+    const layers = [...this.root.querySelectorAll<HTMLImageElement>(".gl-glow img")];
+    if (!layers.some((layer) => layer.classList.contains("on") && layer.getAttribute("src") === url)) {
+      const idle = layers.find((layer) => !layer.classList.contains("on")) ?? layers[0];
+      idle.src = url;
+      layers.forEach((layer) => layer.classList.toggle("on", layer === idle));
+    }
+    this.handlers.art(Object.assign(new Image(), { src: url }));
+    const known = this.accents.get(src);
+    if (known) this.root.style.setProperty("--gl-accent", known);
+    else {
+      const image = new Image();
+      image.src = url;
+      image.decode().then(() => {
+        const accent = accentOf(image);
+        this.accents.set(src, accent);
+        if (this.shown[this.at]?.r === r) this.root.style.setProperty("--gl-accent", accent);
+      }).catch(() => {});
+    }
+    this.playShots();
+  }
+
+  /** Screenshots fade in turn on the chosen cover; the others show their cover. */
+  private playShots() {
+    clearTimeout(this.shotTimer);
+    this.root.querySelectorAll<HTMLElement>(".gl-card:not(.on) .gl-pic img.on").forEach((img) => img.classList.remove("on"));
+    const card = this.root.querySelector<HTMLElement>(".gl-card.on");
+    const r = this.shown[this.at]?.r;
+    if (!card || !r || this.still) return;
+    const shots = shotsOf(r);
+    if (!shots.length) return;
+    const pic = card.querySelector<HTMLElement>(".gl-pic")!;
+    if (!pic.querySelector(".gl-shot")) pic.insertAdjacentHTML("beforeend", shots.map((src) => `<img class="gl-shot" src="${e(media(src))}" alt="" decoding="async">`).join(""));
+    const frames = [...pic.querySelectorAll<HTMLElement>(".gl-shot")];
+    let at = -1;
+    const next = (delay: number) => {
+      this.shotTimer = window.setTimeout(() => {
+        frames.forEach((f) => f.classList.remove("on"));
+        at = at + 1 < frames.length ? at + 1 : -1;
+        if (at >= 0) frames[at].classList.add("on");
+        next(at < 0 ? 2600 : 2400);
+      }, delay);
+    };
+    next(1400);
   }
 
   private openSelected() {
     const work = this.shown[this.at];
     if (!work || !this.interactive) return;
-    const img = this.root.querySelector<HTMLElement>(".gl-card.on .gl-pic");
-    const box = img?.getBoundingClientRect();
+    const box = this.root.querySelector<HTMLElement>(".gl-card.on .gl-pic")?.getBoundingClientRect();
     const from = box ? { left: box.left, top: box.top, right: box.right, bottom: box.bottom, quad: [[box.left, box.top], [box.right, box.top], [box.right, box.bottom], [box.left, box.bottom]] as Quad } : null;
     this.handlers.sound("open");
     this.handlers.open(work.index, from);
@@ -228,128 +277,45 @@ export class GameLibrary {
   }
 
   private trapTab(event: KeyboardEvent) {
-    const items = [...this.root.querySelectorAll<HTMLElement>("button, a[href]")].filter((el) => el.tabIndex >= 0 && el.getClientRects().length);
+    const items = [...this.root.querySelectorAll<HTMLElement>("button")].filter((el) => el.tabIndex >= 0 && el.getClientRects().length);
     const i = items.indexOf(document.activeElement as HTMLElement);
     const next = items[(i + (event.shiftKey ? -1 : 1) + items.length) % items.length];
     next?.focus({ preventScroll: true });
     if (next?.classList.contains("gl-tab")) this.zone = "tabs";
-    else if (next?.classList.contains("gl-card")) { this.zone = "grid"; this.select(Number(next.dataset.i), false); }
+    else if (next?.classList.contains("gl-card")) this.select(Number(next.dataset.i), false);
     this.root.classList.toggle("gl-in-tabs", this.zone === "tabs");
-  }
-
-  /** The selected picture, for the screen under the menu and the desk light. */
-  private syncArt() {
-    const r = this.shown[this.at]?.r;
-    const src = r && picture(r);
-    if (!src) { this.handlers.art(null); return; }
-    let image = this.images.get(src);
-    if (!image) {
-      image = new Image();
-      image.decoding = "async";
-      image.src = media(src);
-      this.images.set(src, image);
-    }
-    this.handlers.art(image);
-    const layers = [...this.root.querySelectorAll<HTMLImageElement>(".gl-backdrop img")];
-    const url = media(src);
-    if (layers.some((layer) => layer.classList.contains("on") && layer.getAttribute("src") === url)) return;
-    const idle = layers.find((layer) => !layer.classList.contains("on")) ?? layers[0];
-    idle.src = url;
-    layers.forEach((layer) => layer.classList.toggle("on", layer === idle));
-  }
-
-  private tick() {
-    const clock = this.root.querySelector(".gl-clock");
-    if (clock) clock.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    clearTimeout(this.clockTimer);
-    if (this.state === "open") this.clockTimer = window.setTimeout(() => this.tick(), 15_000);
   }
 
   private render() {
     this.root.innerHTML = `
-      <button type="button" class="gl-back" data-gl="close"><kbd>Esc</kbd>Back to the shelf</button>
-      <div class="gl-screen" style="--gl-w:${W}px;--gl-h:${this.height}px">
-        <div class="gl-backdrop" aria-hidden="true"><img alt=""><img alt=""></div>
-        <header class="gl-bar">
-          <div class="gl-title"><h2>More games</h2><span>${this.works.length} works</span></div>
-          <div class="gl-tabs" role="tablist" aria-label="Category"></div>
-          <span class="gl-end"><span class="gl-clock" aria-hidden="true"></span><button type="button" class="gl-x" data-gl="close" aria-label="Close">×</button></span>
-        </header>
-        <div class="gl-main">
-          <div class="gl-grid" role="listbox" aria-label="Works"></div>
-          <aside class="gl-detail" aria-live="polite"></aside>
-        </div>
-        <footer class="gl-foot" aria-hidden="true">
-          <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd>Choose</span>
-          <span><kbd>Enter</kbd>Open</span>
-          <span><kbd>Esc</kbd>Back</span>
-        </footer>
+      <div class="gl-glow" aria-hidden="true"><img alt=""><img alt=""></div>
+      <div class="gl-page">
+        <header class="gl-top"><span><strong>Shuhang Chen</strong> · Works</span><button type="button" class="gl-x" data-gl="close"><kbd>Esc</kbd> Close</button></header>
+        <div class="gl-head"><h2>More games</h2><div class="gl-tabs" role="tablist" aria-label="Category"></div></div>
+        <div class="gl-grid" role="listbox" aria-label="Works"></div>
       </div>`;
-    this.screen = this.root.querySelector(".gl-screen")!;
     this.renderTabs();
     this.renderGrid();
-    this.renderDetail();
   }
 
   private renderTabs() {
     const count = (tab: string) => tab === "All" ? this.works.length : this.works.filter((w) => w.r.category === tab).length;
     this.root.querySelector(".gl-tabs")!.innerHTML = this.tabs.map((tab) =>
-      `<button type="button" role="tab" class="gl-tab" data-gl="tab" data-tab="${e(tab)}" aria-selected="${tab === this.tab}" tabindex="${tab === this.tab ? 0 : -1}">${e(tab)}<span>${count(tab)}</span></button>`).join("");
+      `<button type="button" role="tab" class="gl-tab" data-gl="tab" data-tab="${e(tab)}" aria-selected="${tab === this.tab}" tabindex="${tab === this.tab ? 0 : -1}">${e(tab)} ${count(tab)}</button>`).join("");
   }
 
   private renderGrid() {
     const grid = this.root.querySelector(".gl-grid")!;
     grid.innerHTML = this.shown.map(({ r }, i) => {
       const pic = picture(r);
-      return `<button type="button" role="option" class="gl-card${i === this.at ? " on" : ""}" data-gl="card" data-i="${i}" aria-selected="${i === this.at}" tabindex="${i === this.at ? 0 : -1}" aria-label="${e(r.title)}, ${e(r.department)}, ${e(r.date)}">
-        <span class="gl-pic">${pic ? `<img src="${e(media(pic))}" alt="" loading="lazy" decoding="async">` : ""}</span>
-        <span class="gl-name"><strong>${e(r.title)}</strong><small>${e(r.department)}</small></span>
+      return `<button type="button" role="option" class="gl-card${i === this.at ? " on" : ""}" data-gl="card" data-i="${i}" aria-selected="${i === this.at}" tabindex="${i === this.at ? 0 : -1}" aria-label="${e(r.title)}, ${e(r.date)}: ${e(r.en)}">
+        <span class="gl-pic">${pic ? `<img src="${e(media(pic))}" alt="" decoding="async">` : ""}</span>
+        <span class="gl-meta"><strong>${e(r.title)}</strong><span>${e(r.date)}</span></span>
+        <span class="gl-line">${e(r.en)}</span>
       </button>`;
     }).join("");
     grid.classList.remove("gl-enter");
     void (grid as HTMLElement).offsetWidth;
     grid.classList.add("gl-enter");
-  }
-
-  /** Next screenshot in the panel, every few seconds while it is up. */
-  private slide() {
-    clearTimeout(this.slideTimer);
-    if (this.state !== "open") return;
-    this.slideTimer = window.setTimeout(() => {
-      const pics = [...this.root.querySelectorAll<HTMLElement>(".gl-art img")];
-      const dots = [...this.root.querySelectorAll<HTMLElement>(".gl-dots i")];
-      const at = pics.findIndex((p) => p.classList.contains("on"));
-      const next = (at + 1) % pics.length;
-      pics.forEach((p, i) => p.classList.toggle("on", i === next));
-      dots.forEach((d, i) => d.classList.toggle("on", i === next));
-      this.slide();
-    }, 3600);
-  }
-
-  private renderDetail() {
-    const aside = this.root.querySelector(".gl-detail")!;
-    const r = this.shown[this.at]?.r;
-    if (!r) { aside.innerHTML = ""; return; }
-    // The panel plays through the screenshots (the card already shows the cover).
-    const shots = [...new Set([...(r.gallery ?? []).map((g) => g.src), picture(r)].filter((src): src is string => Boolean(src)))];
-    if (shots.length > 1 && shots[0] === picture(r)) shots.push(shots.shift()!);
-    const itch = itchOf(r);
-    const tools = r.lead.split(/\s*·\s*/).filter(Boolean);
-    aside.innerHTML = `<div class="gl-detail-in">
-      <div class="gl-art">${shots.map((src, i) => `<img src="${e(media(src))}" alt="" decoding="async"${i ? ' loading="lazy"' : ' class="on"'}>`).join("")}${shots.length > 1 ? `<span class="gl-dots" aria-hidden="true">${shots.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</span>` : ""}</div>
-      <h3>${e(r.title)}</h3>
-      <p>${e(r.en)}</p>
-      <dl>
-        <div><dt>Role</dt><dd>${e(r.department)}</dd></div>
-        <div><dt>Year</dt><dd>${e(r.date)}</dd></div>
-      </dl>
-      <ul class="gl-tools">${tools.map((t) => `<li>${e(t)}</li>`).join("")}</ul>
-      <div class="gl-actions">
-        <button type="button" class="gl-primary" data-gl="open">Open<span aria-hidden="true">↵</span></button>
-        ${itch ? `<a class="gl-secondary" href="${e(itch)}" target="_blank" rel="noopener noreferrer">itch.io <span aria-hidden="true">↗</span></a>` : ""}
-      </div>
-    </div>`;
-    if (shots.length > 1 && !this.still) this.slide();
-    else clearTimeout(this.slideTimer);
   }
 }

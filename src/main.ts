@@ -316,10 +316,10 @@ function openLibrary() {
   closeModal(() => {
     if (mode === "detail") setMode("archive");
     const instant = !motionActive("surfaceTransitions");
-    // Projected onto the monitor where the screen is big enough to read; otherwise it fills the window.
-    const projected = Boolean(scene) && $("#stage").dataset.layout === "desktop";
-    library.open({ projected, aspect: scene?.screenAspect ?? 16 / 9, instant });
-    if (projected) {
+    // On a wide screen the camera goes into the monitor first, as for About me.
+    const throughScreen = Boolean(scene) && $("#stage").dataset.layout === "desktop";
+    library.open({ throughScreen, instant });
+    if (throughScreen) {
       scene!.setWorkspace(true, instant, "library");
       $("#stage").dataset.workspace = "true";
     }
@@ -993,7 +993,7 @@ function frame(ms: number) {
   const theme = scene?.themeAmount ?? (prefs.colorTheme === "dark" ? 1 : 0);
   paintTheme(theme);
   scene?.setDustVisible(mode === "archive" && !projectPage.isOpen && !profilePage.isOpen && !library.isOpen && !modal);
-  if (library.isOpen) library.update(scene?.workspaceProgress ?? 1, scene?.screenRect() ?? null, projectPage.covering);
+  if (library.isOpen) library.update(scene?.workspaceProgress ?? 1, projectPage.covering);
   playground?.tick(time);
   const cinema = undefined;
   wallpaperEffects?.update(time, motionIsReduced(), motionActive("pointerParallax"));

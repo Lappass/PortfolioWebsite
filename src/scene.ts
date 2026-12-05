@@ -563,7 +563,7 @@ export class ArchiveScene {
   private insert = { value: 0, target: 0 };
   private workspace = { value: 0, target: 0 };
   get workspaceProgress() { return this.workspace.value; }
-  /** Profile: the camera goes into the screen. Library: it stops with the monitor filling most of the frame. */
+  /** Both go into the screen; the library draws its own picture on it (src/console-setup.ts). */
   private workspaceKind: "profile" | "library" = "profile";
   setWorkspace(active: boolean, instant = false, kind: "profile" | "library" = "profile") {
     if (active) this.workspaceKind = this.setup.workspaceKind = kind;
@@ -572,8 +572,7 @@ export class ArchiveScene {
   }
   /** The picture the library has selected, drawn under its interface so the desk light takes its colour. */
   setLibraryArt(image: HTMLImageElement | null) { this.setup.libraryArt = image; }
-  /** Width over height of the monitor's screen. */
-  get screenAspect() { return this.setup.screenAspect; }
+
   private ejectDone?: () => void;
   private insertDone?: () => void;
   private setup = new ConsoleSetup();
@@ -1969,22 +1968,15 @@ export class ArchiveScene {
       const p = this.workspace.value;
       const approach = THREE.MathUtils.smoothstep(p, 0, .3);
       const screen = THREE.MathUtils.smoothstep(p, PLAYER_WAKE_START, .92);
-      const library = this.workspaceKind === "library";
-      // The library stops short of the screen: a little of the desk and the controller stays in
-      // frame below it, so the menu reads as running on this monitor.
-      const end = library ? this.setup.screenLocal.clone().add(new THREE.Vector3(0, -.5, 0)) : this.setup.screenLocal;
-      const aim = new THREE.Vector3(4, 1.7, -.1).lerp(end, screen).applyMatrix4(this.model.matrixWorld);
+      const aim = new THREE.Vector3(4, 1.7, -.1).lerp(this.setup.screenLocal, screen).applyMatrix4(this.model.matrixWorld);
       cameraAim.lerp(aim, approach);
-      const direction = new THREE.Vector3(0, .42, 1).lerp(new THREE.Vector3(0, library ? .16 : 0, 1), screen).normalize().transformDirection(this.model.matrixWorld);
+      const direction = new THREE.Vector3(0, .42, 1).lerp(new THREE.Vector3(0, 0, 1), screen).normalize().transformDirection(this.model.matrixWorld);
       viewDirection.lerp(direction, approach).normalize();
       // Let the actual display cover the viewport before handing its particles to DOM.
-      const height = this.setup.screenHeight, width = height * this.setup.screenAspect;
-      const fillScreen = library
-        ? Math.max(height / .64, width / .7 / this.camera.aspect)
-        : Math.min(height, height * 16 / 9 / this.camera.aspect) * .88;
+      const fillScreen = Math.min(this.setup.screenHeight, this.setup.screenHeight * 16 / 9 / this.camera.aspect) * .88;
       const span = THREE.MathUtils.lerp(Math.max(8.6, 13.6 / this.camera.aspect), fillScreen, screen);
       viewSpan = THREE.MathUtils.lerp(viewSpan, span, approach);
-      cameraDistance = THREE.MathUtils.lerp(distance, library ? 22 : 7, screen);
+      cameraDistance = THREE.MathUtils.lerp(distance, 7, screen);
       parallax *= 1 - screen;
     }
     if (!cinematic && this.intro.value > 0) {

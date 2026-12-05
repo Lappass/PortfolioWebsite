@@ -27,8 +27,6 @@ export class ConsoleSetup {
   readonly slotLocal = new THREE.Vector3(8.675, 2.4, 0.05);
   readonly screenLocal = new THREE.Vector3(4.2, 2.75, -3.035);
   screenHeight = 3.6;
-  /** Width over height of the screen, from the model. */
-  screenAspect = 16 / 9;
   /** What the workspace shows: the profile's particle portrait, or the game library's backdrop. */
   workspaceKind: "profile" | "library" = "profile";
   libraryArt: HTMLImageElement | null = null;
@@ -119,7 +117,6 @@ export class ConsoleSetup {
         const box = new THREE.Box3().setFromObject(o);
         this.screenLocal.copy(box.getCenter(new THREE.Vector3())).add(SETUP_ORIGIN);
         this.screenHeight = box.max.y - box.min.y;
-        this.screenAspect = (box.max.x - box.min.x) / this.screenHeight;
       } else {
         const standard = o.name.startsWith('Controller_') ? source.clone() : new THREE.MeshStandardMaterial({ color: source.color, roughness: source.roughness, metalness: source.metalness });
         if (o.name === "Slot_Light") {
@@ -363,8 +360,8 @@ export class ConsoleSetup {
   }
 
   /**
-   * Under the game library (src/game-library.ts): the same dark backdrop and dimmed artwork the
-   * menu shows, so the screen wakes into it and the desk light follows the selected game.
+   * For More games (src/game-library.ts): the page's dark ground with the chosen game's art glowing
+   * at the top, as the page itself opens, so the screen hands over to it.
    */
   private drawLibrary(progress: number) {
     progress = Math.round(progress * 120) / 120;
@@ -378,13 +375,19 @@ export class ConsoleSetup {
     const wake = THREE.MathUtils.smoothstep(progress, PLAYER_WAKE_START, .52);
     c.save();
     c.globalAlpha = wake;
-    c.fillStyle = "#0e1016";
+    c.fillStyle = "#0b0d12";
     c.fillRect(0, 0, w, h);
     if (art?.complete && art.naturalWidth) {
-      c.globalAlpha = wake * .42;
-      c.filter = "blur(28px)";
-      drawCover(c, art, -40, -40, w + 80, h + 80);
+      c.globalAlpha = wake * .5;
+      c.filter = "blur(40px) saturate(1.3)";
+      drawCover(c, art, -60, -60, w + 120, h * .75);
       c.filter = "none";
+      c.globalAlpha = wake;
+      const fade = c.createLinearGradient(0, 0, 0, h);
+      fade.addColorStop(0, "rgba(11,13,18,.25)");
+      fade.addColorStop(.7, "#0b0d12");
+      c.fillStyle = fade;
+      c.fillRect(0, 0, w, h);
     }
     c.restore();
     this.readGlow();
