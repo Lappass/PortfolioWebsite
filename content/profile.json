@@ -16,12 +16,16 @@
       "alt": "Me at the edge of the Darvaza gas crater at night, arms out, the fire behind me"
     },
     {
-      "src": "assets/placeholders/photo.svg",
-      "alt": ""
+      "src": "assets/profile/worlds-2026.jpg",
+      "alt": "Me in the crowd at Worlds 2026, wearing a plush hat"
     },
     {
-      "src": "assets/placeholders/photo.svg",
-      "alt": ""
+      "src": "assets/profile/question-block.jpg",
+      "alt": "Me at a theme park, reaching up to a giant question block"
+    },
+    {
+      "src": "assets/profile/san-francisco.jpg",
+      "alt": "Me pointing at a tree outside the Palace of Fine Arts in San Francisco"
     }
   ],
   "skills": [
