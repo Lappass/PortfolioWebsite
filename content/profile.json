@@ -3,17 +3,17 @@
   "alias": "Shuhang Chen",
   "role": "Game Developer",
   "roleEn": "Game developer",
-  "tagline": "I make games out of things I've lived through.",
+  "tagline": "I'm a game developer, and most of my games start from something I lived through.",
   "avatar": "",
   "bio": [
     "I'm a senior at NYU studying Game Design, with a minor in Computer Science. I've interned at Hypergryph and Yahaha Studios, and I mostly do game programming and design. Outside games I watch films, build models and hike trails.",
-    "LockDown is about the months in 2022 when my family was locked down in Shanghai. I started Last Mile after I kept seeing delivery riders cut across the road to make their time limits. Trail Adventure came out of the hikes I go on with my camera.",
+    "In 2022 my family was locked down in Shanghai, and every meal depended on what was left in the fridge. That became LockDown. I started Last Mile after I kept seeing delivery riders cut across the road to make their time limits. Trail Adventure came out of hiking with my camera, where getting close to an animal takes much longer than taking the photo. In each game I wanted the player to deal with the same limits those people did.",
     "I don't like using rules to force the player into things. I'd rather the game's own language lead them to make decisions, and let them feel what the game is about through those decisions."
   ],
   "photos": [
     {
-      "src": "assets/placeholders/photo.svg",
-      "alt": ""
+      "src": "assets/profile/darvaza.jpg",
+      "alt": "Me at the edge of the Darvaza gas crater at night, arms out, the fire behind me"
     },
     {
       "src": "assets/placeholders/photo.svg",
