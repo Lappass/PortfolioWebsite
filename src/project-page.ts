@@ -197,6 +197,7 @@ export class ProjectPage {
       if (action === "go") this.goTo(button.dataset.to!);
       if (action === "shot") this.showShot(Number(button.dataset.i));
       if (action === "turn") this.book?.turn(Number(button.dataset.d));
+      if (action === "book-go") this.book?.go(Number(button.dataset.to));
       if (action === "photo") { this.photoFrom = button; this.showPhoto(Number(button.dataset.i)); }
       if (action === "chapter") this.seek(Number(button.dataset.at));
       if (action === "save" && this.record) this.setSaved(this.handlers.save(this.record.id));

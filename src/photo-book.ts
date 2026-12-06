@@ -65,7 +65,7 @@ export function bookMarkup(r: ArchiveRecord, ratios: number[], contours: string)
   const page = (cls: string, inner: string) => `<div class="pg-bk-page ${cls}">${inner}</div>`;
 
   const coverPage = page("pg-bk-cover", `<p class="pg-bk-title">${e(r.title)}</p><p class="pg-bk-by">Photographs by Shuhang Chen</p>${photo(cover, "pg-bk-coverpic")}<p class="pg-bk-year">${e(r.date)}</p>`);
-  const backPage = page("pg-bk-back", `<p>Shuhang Chen</p>`);
+  const backPage = page("pg-bk-back", `<p class="pg-bk-en">${e(r.en)}</p><p>Shuhang Chen · ${e(r.date)}</p>`);
 
   /** A spread's two pages, left then right; numbered from the first page inside. */
   const sides = (s: Spread, j: number): [string, string] => {
@@ -104,8 +104,10 @@ export function bookMarkup(r: ArchiveRecord, ratios: number[], contours: string)
   return {
     leaves: leaves.length,
     pages: pages.length,
-    html: `<div class="pg-bk-stage"><div class="pg-bk" style="--leaves:${leaves.length}">${leaves.join("")}</div></div>
-      <div class="pg-bk-bar"><button type="button" data-page="turn" data-d="-1" aria-label="Previous page">←</button><span class="pg-bk-at" aria-live="polite"></span><button type="button" data-page="turn" data-d="1" aria-label="Next page">→</button></div>
+    html: `<div class="pg-bk-amb" aria-hidden="true"><img alt=""><img alt=""></div>
+      <div class="pg-bk-stage"><div class="pg-bk" style="--leaves:${leaves.length}">${leaves.join("")}</div></div>
+      <div class="pg-bk-bar"><button type="button" class="pg-bk-step" data-page="turn" data-d="-1" aria-label="Previous page">←</button><span class="pg-bk-map">${Array.from({ length: leaves.length + 1 }, (_, k) =>
+        `<button type="button" data-page="book-go" data-to="${k}" class="${k === 0 || k === leaves.length ? "one" : ""}" aria-label="${k === 0 ? "Cover" : k === leaves.length ? "Back cover" : `Pages ${2 * k - 1}–${2 * k}`}"></button>`).join("")}</span><button type="button" class="pg-bk-step" data-page="turn" data-d="1" aria-label="Next page">→</button><span class="pg-bk-at" aria-live="polite"></span></div>
       <div class="pg-bk-row" tabindex="0" aria-label="Pages, swipe sideways">${flat.map((p) => `<div class="pg-bk-slot">${p}</div>`).join("")}</div>`,
   };
 }
@@ -128,17 +130,33 @@ export class PhotoBook {
       const dx = event.clientX - x;
       if (Math.abs(dx) > 50) this.turn(dx < 0 ? 1 : -1);
     });
+    // Narrow screens: the blurred photo behind follows the page swiped into view.
+    const row = root.querySelector<HTMLElement>(".pg-bk-row");
+    row?.addEventListener("scroll", () => {
+      const slots = [...row.children] as HTMLElement[];
+      const box = row.getBoundingClientRect(), mid = box.left + box.width / 2;
+      const slot = slots.find((el) => el.getBoundingClientRect().right > mid);
+      this.show([...(slot?.querySelectorAll("img") ?? [])].map((img) => img.src).find((u) => !u.endsWith(".svg")));
+    }, { passive: true });
     this.sync(false);
   }
 
-  turn(d: number) {
-    const to = Math.max(0, Math.min(this.leaves.length, this.at + Math.sign(d)));
+  turn(d: number) { return this.go(this.at + Math.sign(d)); }
+
+  /** Turns to `target` (0 = cover); several leaves go over one after another. */
+  go(target: number) {
+    const to = Math.max(0, Math.min(this.leaves.length, target));
     if (to === this.at) return false;
-    // The leaf on the move rides above the rest until it lands.
-    const leaf = this.leaves[d > 0 ? this.at : to];
-    clearTimeout(this.flipping.get(leaf));
-    leaf.style.zIndex = String(this.leaves.length + 1);
-    this.flipping.set(leaf, window.setTimeout(() => { this.flipping.delete(leaf); this.stack(); }, 760));
+    const n = this.leaves.length;
+    // The leaves on the move ride above the rest until they land, the last to go on top.
+    const moving = to > this.at ? [...Array(to - this.at).keys()].map((j) => this.at + j) : [...Array(this.at - to).keys()].map((j) => this.at - 1 - j);
+    moving.forEach((k, j) => {
+      const leaf = this.leaves[k];
+      clearTimeout(this.flipping.get(leaf));
+      leaf.style.zIndex = String(n + 1 + j);
+      leaf.style.transitionDelay = `${j * 90}ms`;
+      this.flipping.set(leaf, window.setTimeout(() => { this.flipping.delete(leaf); leaf.style.transitionDelay = ""; this.stack(); }, 760 + j * 90));
+    });
     this.at = to;
     this.sync(true);
     this.onTurn();
@@ -162,10 +180,31 @@ export class PhotoBook {
     const book = this.root.querySelector<HTMLElement>(".pg-bk");
     book?.classList.toggle("closed-front", this.at === 0);
     book?.classList.toggle("closed-back", this.at === n);
-    const [prev, next] = this.root.querySelectorAll<HTMLButtonElement>(".pg-bk-bar button");
+    book?.style.setProperty("--lt", String(this.at));
+    book?.style.setProperty("--rt", String(n - this.at));
+    this.root.querySelectorAll<HTMLElement>(".pg-bk-map button").forEach((b, k) => b.classList.toggle("on", k === this.at));
+    this.ambient();
+    const [prev, next] = this.root.querySelectorAll<HTMLButtonElement>(".pg-bk-step");
     if (prev) prev.disabled = this.at === 0;
     if (next) next.disabled = this.at === n;
     if (this.label) this.label.textContent = this.at === 0 ? "Cover" : this.at === n ? "Back cover" : `${2 * this.at - 1}–${2 * this.at} of ${this.pages - 2}`;
+  }
+
+  /** Behind the book, the photo now open, blurred; it fades over when the page turns. */
+  private ambient() {
+    const faces = [this.leaves[this.at - 1]?.querySelector(".pg-bk-backface"), this.leaves[this.at]?.querySelector(".pg-bk-front")];
+    this.show(faces.flatMap((f) => [...(f?.querySelectorAll<HTMLImageElement>("img") ?? [])]).map((img) => img.src).find((u) => !u.endsWith(".svg")));
+  }
+
+  private show(src?: string) {
+    const [a, b] = this.root.querySelectorAll<HTMLImageElement>(".pg-bk-amb img");
+    if (!a || !src) return;
+    const shown = a.classList.contains("on") ? a : b.classList.contains("on") ? b : null;
+    if (shown?.src === src) return;
+    const next = shown === a ? b : a;
+    next.src = src;
+    next.classList.add("on");
+    shown?.classList.remove("on");
   }
 
   destroy() { this.flipping.forEach((t) => clearTimeout(t)); this.flipping.clear(); }

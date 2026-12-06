@@ -466,31 +466,44 @@
   .project-page.intro * { animation: none !important; }
 }
 
-/* ---- Photo sets (category Photography): a booklet on a dark table, turned a page at a time (src/photo-book.ts). ---- */
+/* ---- Photo sets (category Photography): a booklet over its own photos, blurred, turned a page at a time (src/photo-book.ts). ---- */
 .pg-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .project-page[data-theme="photos"] {
-  --pp-paper: #201f1c; --pp-ink: #ece8df; --pp-muted: rgba(236, 232, 223, 0.58); --pp-line: rgba(236, 232, 223, 0.16); --pp-accent: #d9946a; --pp-panel: #2a2925;
-  --bk-paper: #f5f2eb; --bk-cover: #e7e1d4; --bk-ink: #1b1b19; --bk-muted: rgba(27, 27, 25, 0.56); --bk-line: rgba(27, 27, 25, 0.16); --bk-accent: #a94d28;
-  background: radial-gradient(ellipse at 50% 42%, #2b2a26 0%, #1a1917 70%);
+  --pp-paper: #121314; --pp-ink: #ece8df; --pp-muted: rgba(236, 232, 223, 0.5); --pp-line: rgba(236, 232, 223, 0.16); --pp-accent: #e0b878; --pp-panel: #1b1c1e;
+  --bk-paper: #f5f2eb; --bk-cover: #e7e1d4; --bk-ink: #1b1b19; --bk-muted: rgba(27, 27, 25, 0.56); --bk-line: rgba(27, 27, 25, 0.16); --bk-accent: #a94d28; --bk-edge: #d8d2c6;
+  --bk-shadow: 0 1px 1px rgba(0, 0, 0, 0.18), 0 10px 18px -8px rgba(0, 0, 0, 0.35), 0 34px 60px -24px rgba(0, 0, 0, 0.45);
+  background: var(--pp-paper);
 }
 .project-page[data-theme="photos"] .pg-dots { display: none; }
-.pg-booklet { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px var(--pp-edge) 20px; box-sizing: border-box; overflow-x: clip; }
+.project-page[data-theme="photos"] .pp-brand { font: italic 400 15px Georgia, serif; letter-spacing: 0.01em; }
+.pg-booklet { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 72px var(--pp-edge) 24px; box-sizing: border-box; overflow: clip; }
 .pg-bk-wrap { display: flex; flex-direction: column; align-items: center; }
+.pg-bk-stage, .pg-bk-bar { position: relative; z-index: 1; }
+
+/* Behind the book: the photo now open, blurred and dimmed, so the room takes its colour. */
+.pg-bk-amb { position: absolute; inset: 0; pointer-events: none; }
+.pg-bk-amb img { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(80px) saturate(1.5) brightness(0.62); opacity: 0; transition: opacity 1.1s ease; }
+.pg-bk-amb img.on { opacity: 1; }
+.pg-bk-amb::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 35%, rgba(8, 8, 9, 0.55) 100%); }
 
 /* The book: pages 3:4, as tall as the window allows. Closed, it moves over so the cover (or the back) sits in the middle. */
-.pg-bk-stage { --ph: min(calc(100dvh - 160px), calc((100vw - 2 * var(--pp-edge) - 24px) / 1.5), 900px); --pw: calc(var(--ph) * 0.75); perspective: calc(var(--ph) * 3.4); }
+.pg-bk-stage { --ph: min(calc(100dvh - 210px), calc((100vw - 2 * var(--pp-edge) - 24px) / 1.5), 900px); --pw: calc(var(--ph) * 0.75); perspective: calc(var(--ph) * 3.4); }
 .pg-bk { position: relative; width: calc(var(--pw) * 2); height: var(--ph); transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(0.45, 0.05, 0.2, 1); }
 .pg-bk.closed-front { transform: translateX(calc(var(--pw) * -0.5)); }
 .pg-bk.closed-back { transform: translateX(calc(var(--pw) * 0.5)); }
+/* The pages still to come (right) and already read (left) show as a thin edge of paper past the open pages. */
+.pg-bk::before, .pg-bk::after { content: ""; position: absolute; top: 0; bottom: 0; width: 50%; transform: translateZ(-1px); background: repeating-linear-gradient(90deg, var(--bk-paper) 0 1px, var(--bk-edge) 1px 2px); box-shadow: var(--bk-shadow); transition: opacity 0.4s, translate 0.75s; }
+.pg-bk::before { right: 50%; translate: calc(var(--lt, 0) * -1.4px - 1px) 1px; opacity: min(var(--lt, 0), 1); border-radius: 3px 0 0 3px; }
+.pg-bk::after { left: 50%; translate: calc(var(--rt, 0) * 1.4px + 1px) 1px; opacity: min(var(--rt, 0), 1); border-radius: 0 3px 3px 0; }
 .pg-bk-leaf { position: absolute; left: 50%; top: 0; width: 50%; height: 100%; transform-origin: left center; transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(0.45, 0.05, 0.2, 1); }
 .pg-bk-leaf.turned { transform: rotateY(-180deg); }
-.pg-bk-face { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--bk-paper); backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); }
+.pg-bk-face { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--bk-paper); backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: var(--bk-shadow); }
 .pg-bk-front { border-radius: 0 2px 2px 0; }
 .pg-bk-backface { transform: rotateY(180deg); border-radius: 2px 0 0 2px; }
 /* The fold: each inside page darkens towards the spine. */
 .pg-bk-face::before { content: ""; position: absolute; top: 0; bottom: 0; z-index: 2; width: 14%; pointer-events: none; }
-.pg-bk-front::before { left: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.05) 35%, transparent); }
-.pg-bk-backface::before { right: 0; background: linear-gradient(270deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.05) 35%, transparent); }
+.pg-bk-front::before { left: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.05) 35%, transparent); }
+.pg-bk-backface::before { right: 0; background: linear-gradient(270deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.05) 35%, transparent); }
 .pg-bk-leaf:first-child .pg-bk-front::before, .pg-bk-leaf:last-child .pg-bk-backface::before { content: none; }
 /* The outer edge of a page turns it; it darkens a little under the pointer. */
 .pg-bk-edge { position: absolute; top: 0; bottom: 0; z-index: 3; width: 9%; cursor: pointer; transition: background 0.2s; }
@@ -499,11 +512,19 @@
 .pg-bk-front .pg-bk-edge:hover { background: linear-gradient(270deg, rgba(0, 0, 0, 0.1), transparent); }
 .pg-bk-backface .pg-bk-edge:hover { background: linear-gradient(90deg, rgba(0, 0, 0, 0.1), transparent); }
 
-.pg-bk-bar { display: flex; align-items: center; gap: 14px; margin-top: 20px; font-size: 13px; color: var(--pp-muted); }
-.pg-bk-bar button { min-width: 44px; min-height: 40px; font-size: 18px; }
-.pg-bk-bar button:hover:not(:disabled) { color: var(--pp-ink); }
-.pg-bk-bar button:disabled { opacity: 0.3; cursor: default; }
-.pg-bk-at { min-width: 9em; text-align: center; font-variant-numeric: tabular-nums; }
+/* Under the book: a small map of the booklet, one mark per spread, and where you are in words. */
+.pg-bk-bar { display: grid; grid-template-columns: auto auto auto; grid-template-rows: auto auto; justify-items: center; align-items: center; column-gap: 10px; margin-top: 26px; color: var(--pp-muted); }
+.pg-bk-step { min-width: 40px; min-height: 36px; font-size: 16px; color: inherit; transition: color 0.2s, opacity 0.2s; }
+.pg-bk-step:hover:not(:disabled) { color: var(--pp-ink); }
+.pg-bk-step:disabled { opacity: 0.25; cursor: default; }
+.pg-bk-map { display: flex; gap: 7px; }
+.pg-bk-map button { position: relative; width: 22px; height: 15px; padding: 0; border: 1px solid currentColor; opacity: 0.45; cursor: pointer; transition: opacity 0.2s, background 0.2s, color 0.2s; }
+.pg-bk-map button::after { content: ""; position: absolute; left: 50%; top: 1px; bottom: 1px; border-left: 1px solid currentColor; opacity: 0.6; }
+.pg-bk-map button.one { width: 11px; }
+.pg-bk-map button.one::after { content: none; }
+.pg-bk-map button:hover { opacity: 0.85; }
+.pg-bk-map button.on { opacity: 1; color: var(--pp-accent); background: color-mix(in srgb, var(--pp-accent) 22%, transparent); }
+.pg-bk-at { grid-column: 1 / -1; margin-top: 8px; font: italic 13px Georgia, serif; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
 
 /* ---- A page. Sizes are in page units (cqh, cqw) so the print scales with the book. ---- */
 .pg-bk-page { position: absolute; inset: 0; box-sizing: border-box; color: var(--bk-ink); font-family: Georgia, "Times New Roman", serif; }
@@ -521,7 +542,8 @@
 .pg-bk-by { margin-top: 1.8cqh !important; font-style: italic; font-size: 2.1cqh; color: var(--bk-muted); }
 .pg-bk-coverpic { flex: 1; min-height: 0; margin-top: 5cqh; }
 .pg-bk-year { margin-top: 2.4cqh !important; font: 1.5cqh MiSans, system-ui, sans-serif; color: var(--bk-muted); }
-.pg-bk-back { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8cqh; background: var(--bk-cover); font-style: italic; font-size: 1.9cqh; color: var(--bk-muted); }
+.pg-bk-back { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1.2cqh; padding-bottom: 8cqh; background: var(--bk-cover); font-style: italic; font-size: 1.9cqh; color: var(--bk-muted); }
+.pg-bk-back .pg-bk-en { margin: 0 !important; }
 
 /* Opening: a few lines with a drop cap; the photo opposite fills its page. */
 .pg-bk-text { padding: 12cqh 9cqw 0; }
