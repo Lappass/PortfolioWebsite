@@ -1,10 +1,11 @@
 ﻿Cooked: Order Up!
-A rhythm cooking game with a rabbit chef
+A 2.5D rhythm cooking game with a rabbit chef
 
 Shuhang Chen · Programmer, team of eight · Windows · 2026
 
-Cooked: Order Up! is a 2.5D rhythm game. The player is a rabbit chef in a round kitchen, and orders for dishes from around the world keep coming in. Each cooking step is a short combo on W, A, S and D played to the music, so chopping, frying and plating all happen on the beat, and every hit is rated. A shift ends with a score and a rank.
+Cooked: Order Up! is a 2.5D rhythm cooking game. The player is a rabbit chef cooking dishes from around the world. Each recipe is a series of steps, and each step is a cooking technique with its own short combo on W, A, S and D, played in time with the music. Chopping, frying and plating all happen on the beat, every hit is rated, and a shift ends with a score and a rank.
 
 - I was one of the two programmers on a team of eight.
+- I programmed the player controller, the UI integration and the player's interactions with the cooking stations.
 
 Link: https://cynthia-chen.itch.io/cooked-order-up

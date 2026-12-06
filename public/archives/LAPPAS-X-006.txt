@@ -1,10 +1,11 @@
 ﻿Mr. Inmes
-A detective game where you build masks to question suspects
+A narrative puzzle game about building the right face
 
-Shuhang Chen · Solo project · Unity · C# · 2026
+Shuhang Chen · Designer and programmer · Unity · C# · 2026
 
-Mr. Inmes is a detective game played across an interrogation desk. Before questioning a suspect, the player puts a mask together from pieces, picking an identity and an emotion, and wears it in the room. Each mask opens different questions and gets different reactions, and the contradictions between the answers point to what really happened. Symbols on the mask show which identity and emotion the player is using.
+Mr. Inmes is a narrative puzzle game about solving a mystery with masks. The player puts each mask together like a puzzle, combining an emotion and an identity to make the right face, then wears it to question a suspect. Each mask opens new questions, reactions and contradictions, and the contradictions expose the truth. Symbols on the mask show which identity and emotion the player is using in the room.
 
+- I worked on the design and programmed the player controller and the UI where the masks are put together.
 - The mask works as the dialogue menu: what the player can ask depends on the face they built.
 
 Link: https://lappas.itch.io/mr-inmes

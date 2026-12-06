@@ -1,10 +1,12 @@
 ﻿Hue
-A study of the colour mechanic from Hue
+A recreation of Hue with a new boss fight
 
 Shuhang Chen · Solo project · Unity · C# · 2024
 
-Hue is a short study I made of the colour mechanic from the game Hue by Fiddlesticks. The world is grey, and the player picks a colour with the left mouse button. Anything in that colour fades into the background, so a wall in the chosen colour stops blocking the way and a platform in it stops holding the player up. The build has one tower room with stairs, a ladder and a character to talk to.
+Hue is my recreation of the puzzle platformer Hue by Fiddlesticks. The world is grey, and the player changes the background colour. Anything in that colour disappears, so a wall in it stops blocking the way and a platform in it stops holding the player up. I rebuilt traps from the original game and added a boss fight of my own, which brings in action while keeping the colour mechanic at the centre.
 
-- A study of an existing game's mechanic, not an original design.
+- The levels and the colour mechanic come from the original game; the boss fight is new.
+- I programmed the character controller and the traps and triggers in each level, copying traps from the original.
+- I made environment art such as torches, waterfalls and lasers.
 
 Link: https://lappas.itch.io/hue
