@@ -1504,11 +1504,11 @@
         "sections": [
           {
             "heading": "Where it started",
-            "spread": "stack",
+            "spread": "list",
             "body": [
-              "Our team started with a plain co-op stealth game, where two players sneak through the same level side by side.",
-              "The two players hardly needed each other. Each of them could get past a guard alone, so the second player was mostly company.",
-              "I wanted them to interact, so I suggested we do what It Takes Two does: give each character different abilities and make those abilities work on each other. The stealth itself comes from Dishonored 2, where a guard's eyes and ears are rules the player can learn."
+              "The first plan. Our team started with a plain co-op stealth game, where two players sneak through the same level side by side.",
+              "What I noticed. The two players hardly needed each other. Each of them could get past a guard alone, so the second player was mostly company.",
+              "What changed. I wanted them to interact, so I suggested we do what It Takes Two does: give each character different abilities and make those abilities work on each other. The stealth itself comes from Dishonored 2, where a guard's eyes and ears are rules the player can learn."
             ],
             "media": [
               {
@@ -1520,24 +1520,10 @@
           },
           {
             "heading": "Two bodies",
-            "spread": "bleed",
+            "spread": "side",
             "body": [
               "Lyra and Fia use the same keys, but their bodies are different. Lyra is 1.8 m tall and strong. She can drag crates, but she can't climb. Fia is 1 m tall. She jumps higher, climbs ledges and can hide inside a crate.",
-              "Fia can climb to places Lyra can't reach, so in many rooms one of them goes ahead and opens the way for the other."
-            ],
-            "media": [
-              {
-                "src": "works/x-004/study/bodies.jpg",
-                "focus": "50% 50%",
-                "caption": "Lyra drags a crate across the floor. Fia is already up on the ledge, where Lyra can't climb."
-              }
-            ]
-          },
-          {
-            "heading": "Two pairs of hands",
-            "spread": "columns",
-            "body": [
-              "Some things only move when both of them work on them at the same time."
+              "Fia can climb to places Lyra can't reach, so in many rooms one of them goes ahead and opens the way for the other. Some things only move when both of them work on them at the same time."
             ],
             "points": [
               "Lever pair. Only Lyra can pull one lever and only Fia the other, and the water only rises when both are down.",
@@ -1545,14 +1531,21 @@
             ],
             "media": [
               {
+                "src": "works/x-004/study/bodies.jpg",
+                "focus": "50% 50%",
+                "caption": "Lyra drags a crate across the floor. Fia is already up on the ledge, where Lyra can't climb."
+              },
+              {
                 "src": "works/x-004/study/levers.jpg",
                 "focus": "25% 50%",
-                "caption": "A lever pair."
+                "label": "Lever pair.",
+                "caption": "Only Lyra can pull one lever and only Fia the other, and the water only rises when both are down."
               },
               {
                 "src": "works/x-004/study/liftdoor.jpg",
                 "focus": "50% 45%",
-                "caption": "Lyra crawls under the lift door while Fia holds it up."
+                "label": "Lift door.",
+                "caption": "The two players lift a heavy door together. Fia holds it up from the far side while Lyra crawls under, and then it slams shut behind them for good, so neither one can go back alone."
               }
             ]
           },
@@ -1579,7 +1572,7 @@
           },
           {
             "heading": "Seen and heard",
-            "spread": "bleed",
+            "spread": "side",
             "body": [
               "A guard sees in a cone and checks the player's head first, then the body, so Fia can hide behind something only a meter high. Lyra needs something a little taller.",
               "He also hears. Sneaking is quiet, walking is louder and running can be heard from far away. Throwing a pebble makes a guard turn his head, and a bottle makes him walk over to look. A wall between the sound and the guard makes it carry less far.",
@@ -1595,10 +1588,9 @@
           },
           {
             "heading": "Getting caught",
-            "spread": "cards",
+            "spread": "shots",
             "body": [
-              "Opening the cage takes a second and a half. If nobody comes in time, the level goes back to the last checkpoint.",
-              "The cage was my idea. I wanted getting caught to be a story the two players can tell afterwards. The escort is slow and the gas takes time, so the free player always has a chance to come running."
+              "Opening the cage takes a second and a half. If nobody comes in time, the level goes back to the last checkpoint. The cage was my idea. I wanted getting caught to be a story the two players can tell afterwards. The escort is slow and the gas takes time, so the free player always has a chance to come running."
             ],
             "media": [
               {
@@ -1671,7 +1663,7 @@
           },
           {
             "heading": "A jailbreak to watch",
-            "spread": "trio",
+            "spread": "side-right",
             "body": [
               "Once both players are up on the walkway, a prisoner below them breaks out. He crawls out of a pipe, throws a pebble through a cracked window and runs for the far door. The guard hears the glass, runs him down, cuffs him and walks him to the gas cage.",
               "At this point the players haven't broken any glass and haven't been caught yet. I wanted them to see both happen before a tutorial told them about it, because watching it works much better than reading it. So they learn that glass is loud, that a guard comes when he hears it, and what the cage does to whoever is inside.",
@@ -1696,10 +1688,9 @@
           },
           {
             "heading": "The reservoir",
-            "spread": "banner",
+            "spread": "deck",
             "body": [
-              "The reservoir is the end of the first level: one basin, three rooms around it and four water levels. I rebuilt the inside of all three rooms and made the boat the only way across.",
-              "I took the idea from the Water Temple in Ocarina of Time: one room for each water level. Each time the players pull a pair of levers, the water rises one level and the boat can reach the next room.",
+              "The reservoir is the end of the first level: one basin, three rooms around it and four water levels. I rebuilt the inside of all three rooms and made the boat the only way across. I took the idea from the Water Temple in Ocarina of Time: one room for each water level. Each time the players pull a pair of levers, the water rises one level and the boat can reach the next room.",
               "On the water the work is still split. When Fia rows, Lyra can stand at the bow and throw essence balls at the towers."
             ],
             "media": [
@@ -1726,17 +1717,19 @@
             ],
             "points": [
               "What it shows. The blockout, Lyra's path in green and Fia's in orange, and every guard with his view cone and patrol.",
-              "Marking it up. Anyone can tag a spot where a player waits for their partner, a stretch in a guard's view, or leave a note. A middle click drops a pin with your name on it, and everyone sees it live.",
-              "Back into Unity. Each change waits in a list. In Unity the level designer pulls the ones to keep from the Tools menu. A placed prop arrives as a ghost, and an admin approves it before it becomes real."
+              "Marking it up. Anyone can tag a spot where a player waits for their partner, a stretch in a guard's view, or leave a note. A middle click drops a pin with your name on it, like the two above, and everyone sees it live.",
+              "Back into Unity. Each change waits in this list. In Unity the level designer pulls the ones to keep from the Tools menu. A placed prop arrives as a ghost, and an admin approves it before it becomes real."
             ],
             "media": [
               {
-                "src": "works/x-004/study/level_viewer.jpg",
-                "caption": "A level in the Level Viewer."
+                "src": "works/x-004/study/level_viewer.jpg"
               },
               {
-                "src": "works/x-004/study/lv_pins.jpg",
-                "caption": "Two pins dropped with a middle click."
+                "src": "works/x-004/study/lv_pins.jpg"
+              },
+              {
+                "src": "works/x-004/study/lv_edits.jpg",
+                "label": "Back into Unity"
               }
             ]
           },
@@ -1864,12 +1857,12 @@
           "caption": "A dolphin off Tampa"
         },
         {
-          "src": "assets/placeholders/photo.svg",
-          "caption": "Photo 4"
+          "src": "works/x-005/sunset.jpg",
+          "caption": "Sunset over the sea, past the palms"
         },
         {
-          "src": "assets/placeholders/photo.svg",
-          "caption": "Photo 5"
+          "src": "works/x-005/squirrel.jpg",
+          "caption": "A ground squirrel eating on a rock in the fog"
         },
         {
           "src": "assets/placeholders/photo.svg",

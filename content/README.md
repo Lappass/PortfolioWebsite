@@ -81,8 +81,13 @@
 | `corner`    | 前几张图横在左上，最后一张竖图占右边一整列，标题和各段在左下 |
 | `columns`   | 图（可省略）横在上面并裁成扁条，下面标题和各段在第一栏，`points` 每条一栏，“名称. 说明”的名称作小标题 |
 | `steps`     | 左边标题和各段，右边 `points` 编号说明（“名称. 说明”），图跟在后面 |
+| `list`      | 左边标题和 `body` 各段排成编号列表（“名称. 说明”，名称加粗），右边几张图上下排列 |
+| `side`      | 第一张图贴着页面左边缘、上下铺满，图注压在图上；右边标题和各段，其余图在段落下面排成一排（图可写 `label` 作粗体前缀） |
+| `side-right`| 同 `side`，图贴在右边缘 |
+| `shots`     | 标题，下面一排图（每张写 `title` 与 `note`），再下面是各段 |
+| `deck`      | 除最后一张外的图横在上面，下面左边标题和各段，右边最后一张小图 |
 
-`grid` 只有三张图时排成三列并保持原图比例（适合手机截图）。图注前的粗体：`grid` 默认是编号，图写了 `label`（如 `"Day 5"`）时改用它。LockDown 用了后面这几种，对应它的 PDF 作品集。Last Mile 又加了 `stack`、`beside`、`marked`、`edge`、`corner`，Sniff & Snitch 又加了 `columns`、`steps`。`cards` 的第一段在卡片上方，其余段落在卡片下方；`banner` 的第一段单独一栏，其余段落合为一栏。同一排的图（`banner`、`tall`、`beside`、`corner`）高度一致，宽度按各自比例。
+`grid` 只有三张图时排成三列并保持原图比例（适合手机截图）。图注前的粗体：`grid` 默认是编号，图写了 `label`（如 `"Day 5"`）时改用它。LockDown 用了后面这几种，对应它的 PDF 作品集。Last Mile 又加了 `stack`、`beside`、`marked`、`edge`、`corner`，Sniff & Snitch 又加了 `columns`、`steps`，按 2026-12-12 版 PDF 重排时又加了 `list`、`side`、`side-right`、`shots`、`deck`：`columns` 里 `label` 与某条要点名称相同的图放进那一栏；`grid` 正好五张图时排成上三下二。Sniff & Snitch 的页面配色、字体、金色双线图框和操作说明卡片都照它的 PDF（`src/project-page.css` 末尾的 sniff 部分，素材在 `public/works/x-004/page/`）。`cards` 的第一段在卡片上方，其余段落在卡片下方；`banner` 的第一段单独一栏，其余段落合为一栏。同一排的图（`banner`、`tall`、`beside`、`corner`）高度一致，宽度按各自比例。
 
 `media` 每项还可以写 `focus`（裁切时保留的位置，CSS `object-position`，如 `"12% 50%"`）。`note` 用于 `prints`（文字下方）、`grid`（图下，灰色小字）和 `float`（那一排图后面）。手机上所有版式都改为单列。
 

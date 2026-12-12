@@ -34,8 +34,8 @@
   background: #f8f0dc repeating-linear-gradient(180deg, transparent 0 35px, rgba(58, 74, 107, 0.1) 35px 36px); }
 .project-page[data-theme="lastmile"] { --pp-paper: #ede6d6; --pp-ink: #272c30; --pp-muted: rgba(39, 44, 48, 0.66); --pp-line: rgba(39, 44, 48, 0.22); --pp-accent: #b07a2a; --pp-panel: #f6f1e6; font-family: Bahnschrift, "Arial Narrow", sans-serif; }
 .project-page[data-theme="lockdown"] { --pp-paper: #1a2023; --pp-ink: #f2ece4; --pp-muted: rgba(242, 236, 228, 0.65); --pp-line: rgba(242, 236, 228, 0.16); --pp-accent: #f2c879; --pp-panel: #20282b; }
-.project-page[data-theme="sniff"] { --pp-paper: #d8d5cf; --pp-ink: #1d171f; --pp-muted: rgba(29, 23, 31, 0.66); --pp-line: rgba(29, 23, 31, 0.22); --pp-accent: #b8232f; --pp-panel: #e6e3dd; font-family: Bahnschrift, "Arial Narrow", sans-serif; }
-.project-page[data-theme="sniff"] .pg-sec h2 { font-family: Georgia, serif; font-style: italic; color: var(--pp-accent); }
+.project-page[data-theme="sniff"] { --pp-paper: #221d24; --pp-ink: #ede6d8; --pp-muted: #a69c95; --pp-line: #4a3f48; --pp-accent: #c99a4e; --pp-panel: #15111a; font-family: Bahnschrift, "Arial Narrow", sans-serif;
+  background: #221d24 url("/works/x-004/page/paper.png"); }
 
 /* The top bar floats over the cover and takes the page's colour once the page has scrolled. */
 .pp-bar {
@@ -202,7 +202,7 @@
 .pg-end a:is(:hover, :focus-visible) .pg-end-go { transform: translate(4px, -4px); }
 .project-page .pg-end a:focus-visible { outline: none; }
 /* Sniff & Snitch names the link the way it sets its headings. */
-.project-page[data-theme="sniff"] .pg-end-name strong { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
+.project-page[data-theme="sniff"] .pg-end-name strong { font-family: "IM Fell English", Georgia, serif; font-weight: 400; }
 @media (max-width: 560px) { .pg-end-url { display: none; } .pg-end a { grid-template-columns: minmax(0, 1fr) auto; } }
 
 .pp-next { border-top: 1px solid var(--pp-ink); }
@@ -401,10 +401,6 @@
 .pg-steps .pg-numbered li { font-size: 16.5px; }
 .pg-steps .pg-numbered li + li { margin-top: 14px; }
 
-/* Sniff & Snitch's controls card hangs on the right, clear of the guard. */
-.project-page[data-theme="sniff"] .pg-paper { left: auto; right: 6%; }
-.project-page[data-theme="sniff"] .pg-backdrop figcaption { right: auto; left: 18px; }
-
 /* Last Mile's controls card is taped up with the orange from its key art. */
 .project-page[data-theme="lastmile"] .pg-paper::before { background: #f1a33c; }
 .project-page[data-theme="lastmile"] .pg-paper::after { display: none; }
@@ -417,6 +413,100 @@
 .project-page[data-theme="lockdown"] .pg-keys kbd { background: #3c4a4d; border: 0; border-radius: 5px; color: #f1efe4; min-width: 27px; letter-spacing: 0.03em; }
 .project-page[data-theme="lockdown"] .pg-keys .pg-key-mouse { color: #2c3a40; }
 .project-page[data-theme="lockdown"] .pg-backdrop figcaption { right: auto; left: 18px; }
+
+/* A numbered list beside a column of pictures. */
+.pg-list { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); }
+.pg-spread.pg-list .pg-numbered li { font-size: 16.5px; line-height: 1.55; }
+.pg-spread.pg-list .pg-numbered li + li { margin-top: 16px; }
+
+/* A picture down one edge of the section, the text beside it and a row of small pictures under the text. */
+.pg-side { grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); align-items: stretch; }
+.pg-side-right { grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); align-items: stretch; }
+.pg-side-right > .pg-bleedpic { order: 1; }
+.pg-spread.pg-side-right .pg-bleedpic { margin: calc(-1 * var(--pg-pad)) calc(-1 * var(--pp-edge)) calc(-1 * var(--pg-pad)) 0; }
+.pg-side .pg-col, .pg-side-right .pg-col { align-self: start; }
+.pg-spread:is(.pg-side, .pg-side-right) .pg-bleedpic { min-height: min(720px, calc(100vh - 64px)); }
+.pg-smallrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 24px; }
+.pg-smallrow .pg-pic { aspect-ratio: 16 / 10; }
+.pg-smallrow img { height: 100%; object-fit: cover; }
+.pg-side-right .pg-smallrow .pg-pic { aspect-ratio: 7 / 4; }
+
+/* The heading, a row of pictures with a title and a line each, then the text. */
+.pg-shots { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
+.pg-shots .pg-cardrow { margin-top: 0; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 28px; }
+.pg-shots .pg-cardrow .pg-pic { aspect-ratio: 16 / 9; }
+.pg-spread.pg-shots .pg-col p { max-width: 64em; }
+
+/* Pictures across the top, the text under them and one small picture beside the text. */
+.pg-deck { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); }
+.pg-deck .pg-wideset { grid-column: 1 / -1; }
+.pg-spread.pg-deck .pg-col p { max-width: 54em; }
+
+/* In `columns`, a point's own picture sits in its column. */
+.pg-spread .pg-colpic { margin: 6px 0 12px; }
+
+/* Five numbered pictures: three across, then two. */
+.pg-gridpics:has(> figure:nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pg-gridpics:has(> figure:nth-child(5):last-child) > figure { grid-column: span 2; }
+.pg-gridpics:has(> figure:nth-child(5):last-child) > figure:nth-child(n + 4) { grid-column: span 3; }
+
+/* Sniff & Snitch is set like its creative work sample: plum-black paper, IM Fell headings over a gold
+   brush stroke, Georgia text, pictures in the hotbar's gold double frame, and the controls on the
+   game's own tutorial panel. Fonts and page art: public/works/x-004/page/ (fonts/README.md). */
+@font-face { font-family: "IM Fell English"; src: url("/works/x-004/page/fonts/IMFeENrm28P.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "Alkatra"; src: url("/works/x-004/page/fonts/Alkatra-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Karla"; src: url("/works/x-004/page/fonts/Karla-Regular.woff") format("woff"); font-display: swap; }
+.project-page[data-theme="sniff"] .pg-sec h2 { position: relative; margin-bottom: 34px; padding-bottom: 6px; font-family: "IM Fell English", Georgia, serif; font-weight: 400; color: #f4ede0; }
+.project-page[data-theme="sniff"] .pg-sec h2::after { content: ""; position: absolute; left: -6px; bottom: -14px; width: 210px; height: 24px; background: url("/works/x-004/page/brush.png") left center / contain no-repeat; opacity: 0.95; }
+.project-page[data-theme="sniff"] .pg-spread p { color: var(--pp-ink); }
+.project-page[data-theme="sniff"] .pg-spread figcaption b { color: var(--pp-accent); margin-right: 5px; }
+.project-page[data-theme="sniff"] .pg-numbered b { font-family: Georgia, serif; font-weight: 700; color: #f4ede0; }
+.project-page[data-theme="sniff"] .pg-spread figure > h3 { margin: 12px 0 2px; color: var(--pp-accent); }
+.project-page[data-theme="sniff"] .pg-spread .pg-fignote { margin-top: 0; font-family: Georgia, serif; }
+.project-page[data-theme="sniff"] .pg-spread .pg-pic { box-sizing: border-box; border: 4px double var(--pp-accent); background: var(--pp-panel);
+  box-shadow: 0 0 0 3px var(--pp-panel), 0 0 0 4px rgba(201, 154, 78, 0.45); }
+.project-page[data-theme="sniff"] .pg-spread figure { padding: 3px; }
+.project-page[data-theme="sniff"] .pg-spread :is(.pg-bleedpic, .pg-backdrop) { padding: 0; }
+.project-page[data-theme="sniff"] .pg-spread :is(.pg-bleedpic, .pg-backdrop) .pg-pic { border: 0; box-shadow: none; }
+.project-page[data-theme="sniff"] .pg-columns .pg-wideset .pg-pic { aspect-ratio: auto; }
+.project-page[data-theme="sniff"] .pg-columns .pg-wideset img { height: auto; }
+.project-page[data-theme="sniff"] .pg-steps .pg-numbered { padding-top: 92px; }
+.project-page[data-theme="sniff"] .pg-stack .pg-stackpics .pg-pic { aspect-ratio: 12 / 5; }
+.project-page[data-theme="sniff"] .pg-stack .pg-stackpics img { height: 100%; object-fit: cover; }
+/* A caption on a picture that runs to the edge sits on the picture, as in the sample. */
+.project-page[data-theme="sniff"] .pg-bleedpic { position: relative; }
+.project-page[data-theme="sniff"] .pg-bleedpic figcaption { position: absolute; left: 28px; right: 28px; bottom: 22px; margin: 0; color: #fff; text-shadow: 0 1px 4px rgba(10, 8, 12, 0.8); }
+.project-page[data-theme="sniff"] .pg-side-right .pg-bleedpic figcaption { text-align: right; }
+/* The controls on the game's tutorial panel: the brushed black box, the gold-edged title strip,
+   keys like the in-game E hint and the game's own mouse icons. */
+.project-page[data-theme="sniff"] .pg-paper { left: 6.6%; right: auto; top: 12.8%; width: min(476px, 40%); padding: 0 34px 30px; border-radius: 0; color: #e9e3d6; transform: none;
+  background: url("/works/x-004/page/tut_box.png") center / 100% 100% no-repeat; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); }
+.project-page[data-theme="sniff"] .pg-paper::before, .project-page[data-theme="sniff"] .pg-paper::after { display: none; }
+.project-page[data-theme="sniff"] .pg-paper h2 { display: flex; align-items: center; justify-content: center; height: 62px; margin: -26px -22px 18px; padding: 0; border: 0;
+  background: url("/works/x-004/page/tut_title.png") center / 100% 100% no-repeat; font: 700 30px/1 "Alkatra", Bahnschrift, sans-serif; color: #efd390; }
+.project-page[data-theme="sniff"] .pg-paper h2::after { display: none; }
+.project-page[data-theme="sniff"] .pg-keys { gap: 7px; padding: 6.5px 0; font: 16px/1.2 "Karla", Bahnschrift, sans-serif; color: #e9e3d6; }
+.project-page[data-theme="sniff"] .pg-kp { gap: 7px; margin-right: 16px; }
+.project-page[data-theme="sniff"] .pg-keys kbd { min-width: 28px; height: 28px; padding: 0 7px; box-sizing: border-box; background: #1b1b1b; border: 2px solid #d2ac60; border-radius: 0;
+  box-shadow: inset 0 0 0 2.5px #1b1b1b, inset 0 0 0 4px #bc9c5d; font: 700 14px/1 "Alkatra", Bahnschrift, sans-serif; color: #efd390; }
+.project-page[data-theme="sniff"] .pg-key-mouse { width: 28px; height: 28px; background: url("/works/x-004/page/mouse_l.png") center / contain no-repeat; }
+.project-page[data-theme="sniff"] .pg-key-mouse[aria-label="Mouse wheel"] { background-image: url("/works/x-004/page/mouse_m.png"); }
+.project-page[data-theme="sniff"] .pg-key-mouse svg { display: none; }
+.project-page[data-theme="sniff"] .pg-backdrop figcaption { left: auto; right: 22px; }
+
+@media (max-width: 860px) {
+  .pg-spread.pg-side-right .pg-bleedpic { margin: calc(-1 * var(--pg-pad)) calc(-1 * var(--pp-edge)) 0; }
+  .pg-side-right > .pg-bleedpic { order: 0; }
+  .pg-shots .pg-cardrow { grid-auto-flow: row; }
+  .pg-spread:is(.pg-side, .pg-side-right) .pg-bleedpic { min-height: 0; }
+  .pg-spread:is(.pg-side, .pg-side-right) { grid-template-columns: minmax(0, 1fr); }
+  .pg-spread:is(.pg-side, .pg-side-right) .pg-bleedpic .pg-pic { height: auto; }
+  .pg-gridpics:has(> figure:nth-child(5):last-child) { grid-template-columns: 1fr 1fr; }
+  .pg-gridpics:has(> figure:nth-child(5):last-child) > figure, .pg-gridpics:has(> figure:nth-child(5):last-child) > figure:nth-child(n + 4) { grid-column: auto; }
+  .project-page[data-theme="sniff"] .pg-paper { top: auto; left: auto; width: auto; transform: none; }
+  .project-page[data-theme="sniff"] .pg-steps .pg-numbered { padding-top: 0; }
+  .project-page[data-theme="sniff"] .pg-bleedpic figcaption { position: static; margin-top: 8px; padding: 0 var(--pp-edge); color: var(--pp-muted); text-shadow: none; }
+}
 
 @media (max-width: 860px) {
   .pg-spread, .pg-spread.pg-herd { grid-template-columns: minmax(0, 1fr); }
@@ -447,7 +537,6 @@
   .pg-spread.pg-flank { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .pg-flank .pg-col { grid-column: 1 / -1; order: -1; }
   .project-page[data-theme="lockdown"] .pg-paper { right: auto; width: auto; transform: none; }
-  .project-page[data-theme="sniff"] .pg-paper { right: auto; }
   .pg-steps .pg-numbered { padding-top: 0; }
   .pg-backdrop figcaption { position: static; color: var(--pp-muted); text-shadow: none; }
   .pg-paper { position: relative; left: auto; top: auto; width: auto; margin: 22px 4px 0; padding: 26px 22px 20px; transform: rotate(-1deg); }

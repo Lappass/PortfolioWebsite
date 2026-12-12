@@ -112,11 +112,21 @@ function spreadMarkup(s: CaseStudySection) {
     case "marked": return `${fig(pics[0])}<div class="pg-col">${head}${para(body.slice(0, 1))}${s.points ? numbered(s.points) : ""}${para(body.slice(1))}</div>`;
     case "edge": return `${fig(pics[0], "pg-bleedpic")}<div class="pg-col">${head}${para(body)}${note}</div>${fig(pics[1])}`;
     case "corner": return `<div class="pg-wideset">${pics.slice(0, -1).map((m) => fig(m)).join("")}</div>${fig(pics.at(-1), "pg-cornerpic")}<div class="pg-col">${head}${para(body.slice(0, 1))}</div><div class="pg-col pg-late">${para(body.slice(1))}</div>`;
-    case "columns": return `${pics.length ? `<div class="pg-wideset">${pics.map((m) => fig(m)).join("")}</div>` : ""}<div class="pg-col">${head}${para(body)}</div>${(s.points ?? []).map((p) => {
-      const [, lead, rest] = /^([^.:]+)[.:]\s(.*)$/.exec(p) ?? [, "", p];
-      return `<div class="pg-col">${lead ? `<h3>${e(lead)}</h3>` : ""}<p>${e(rest!)}</p></div>`;
-    }).join("")}`;
+    case "columns": {
+      // A picture whose label names a point sits in that point's column; the rest run across the top.
+      const points = (s.points ?? []).map((p) => /^([^.:]+)[.:]\s(.*)$/.exec(p) ?? [p, "", p]);
+      const inColumn = (m: CaseStudyMedia) => points.some(([, lead]) => lead && m.label === lead);
+      const top = pics.filter((m) => !inColumn(m));
+      return `${top.length ? `<div class="pg-wideset">${top.map((m) => fig(m)).join("")}</div>` : ""}<div class="pg-col">${head}${para(body)}</div>${points.map(([, lead, rest]) => {
+        const own = pics.find((m) => lead && m.label === lead);
+        return `<div class="pg-col">${lead ? `<h3>${e(lead)}</h3>` : ""}${own ? fig({ ...own, label: undefined }, "pg-colpic") : ""}<p>${e(rest!)}</p></div>`;
+      }).join("")}`;
+    }
     case "steps": return `<div class="pg-col">${head}${para(body)}</div><div>${s.points ? numbered(s.points) : ""}${pics.map((m) => fig(m)).join("")}</div>`;
+    case "list": return `<div class="pg-col">${head}${numbered(body)}</div><div class="pg-stackpics">${pics.map((m) => fig(m)).join("")}</div>`;
+    case "side": case "side-right": return `${fig(pics[0], "pg-bleedpic")}<div class="pg-col">${head}${para(body)}${pics.length > 1 ? `<div class="pg-smallrow">${pics.slice(1).map((m) => fig(m)).join("")}</div>` : ""}</div>`;
+    case "shots": return `${head}<div class="pg-cardrow">${pics.map((m) => fig(m)).join("")}</div><div class="pg-col">${para(body)}</div>`;
+    case "deck": return `<div class="pg-wideset">${pics.slice(0, -1).map((m) => fig(m)).join("")}</div><div class="pg-col">${head}${para(body)}</div>${fig(pics.at(-1), "pg-deckpic")}`;
     default: return `<div class="pg-col">${head}${para(body)}</div>`;
   }
 }

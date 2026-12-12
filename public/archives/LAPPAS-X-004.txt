@@ -11,21 +11,17 @@ Two players sneak through a guarded prison online. One plays Lyra, a human who c
 
 Where it started
 
-Our team started with a plain co-op stealth game, where two players sneak through the same level side by side.
+The first plan. Our team started with a plain co-op stealth game, where two players sneak through the same level side by side.
 
-The two players hardly needed each other. Each of them could get past a guard alone, so the second player was mostly company.
+What I noticed. The two players hardly needed each other. Each of them could get past a guard alone, so the second player was mostly company.
 
-I wanted them to interact, so I suggested we do what It Takes Two does: give each character different abilities and make those abilities work on each other. The stealth itself comes from Dishonored 2, where a guard's eyes and ears are rules the player can learn.
+What changed. I wanted them to interact, so I suggested we do what It Takes Two does: give each character different abilities and make those abilities work on each other. The stealth itself comes from Dishonored 2, where a guard's eyes and ears are rules the player can learn.
 
 Two bodies
 
 Lyra and Fia use the same keys, but their bodies are different. Lyra is 1.8 m tall and strong. She can drag crates, but she can't climb. Fia is 1 m tall. She jumps higher, climbs ledges and can hide inside a crate.
 
-Fia can climb to places Lyra can't reach, so in many rooms one of them goes ahead and opens the way for the other.
-
-Two pairs of hands
-
-Some things only move when both of them work on them at the same time.
+Fia can climb to places Lyra can't reach, so in many rooms one of them goes ahead and opens the way for the other. Some things only move when both of them work on them at the same time.
 
 - Lever pair. Only Lyra can pull one lever and only Fia the other, and the water only rises when both are down.
 
@@ -55,9 +51,7 @@ The bolt over his head shows what he knows. Yellow means he heard something, and
 
 Getting caught
 
-Opening the cage takes a second and a half. If nobody comes in time, the level goes back to the last checkpoint.
-
-The cage was my idea. I wanted getting caught to be a story the two players can tell afterwards. The escort is slow and the gas takes time, so the free player always has a chance to come running.
+Opening the cage takes a second and a half. If nobody comes in time, the level goes back to the last checkpoint. The cage was my idea. I wanted getting caught to be a story the two players can tell afterwards. The escort is slow and the gas takes time, so the free player always has a chance to come running.
 
 Pebbles and bottles
 
@@ -87,9 +81,7 @@ The guard hears the glass the same way every guard does, and his bolt turns yell
 
 The reservoir
 
-The reservoir is the end of the first level: one basin, three rooms around it and four water levels. I rebuilt the inside of all three rooms and made the boat the only way across.
-
-I took the idea from the Water Temple in Ocarina of Time: one room for each water level. Each time the players pull a pair of levers, the water rises one level and the boat can reach the next room.
+The reservoir is the end of the first level: one basin, three rooms around it and four water levels. I rebuilt the inside of all three rooms and made the boat the only way across. I took the idea from the Water Temple in Ocarina of Time: one room for each water level. Each time the players pull a pair of levers, the water rises one level and the boat can reach the next room.
 
 On the water the work is still split. When Fia rows, Lyra can stand at the bow and throw essence balls at the towers.
 
@@ -99,9 +91,9 @@ When two of us worked on the same level at once, keeping our changes apart was t
 
 - What it shows. The blockout, Lyra's path in green and Fia's in orange, and every guard with his view cone and patrol.
 
-- Marking it up. Anyone can tag a spot where a player waits for their partner, a stretch in a guard's view, or leave a note. A middle click drops a pin with your name on it, and everyone sees it live.
+- Marking it up. Anyone can tag a spot where a player waits for their partner, a stretch in a guard's view, or leave a note. A middle click drops a pin with your name on it, like the two above, and everyone sees it live.
 
-- Back into Unity. Each change waits in a list. In Unity the level designer pulls the ones to keep from the Tools menu. A placed prop arrives as a ghost, and an admin approves it before it becomes real.
+- Back into Unity. Each change waits in this list. In Unity the level designer pulls the ones to keep from the Tools menu. A placed prop arrives as a ghost, and an admin approves it before it becomes real.
 
 How to play
 
