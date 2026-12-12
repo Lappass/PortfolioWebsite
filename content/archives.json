@@ -1827,6 +1827,10 @@
             ]
           }
         ]
+      },
+      "download": {
+        "url": "https://drive.google.com/drive/folders/1IXaIRE7fOlake2sVpJpX0UeW-ZLVyqWY",
+        "label": "Windows build (Google Drive folder)."
       }
     },
     {
