@@ -1459,7 +1459,7 @@
       "date": "2026",
       "lead": "Unity 6 · C# · Unity Relay",
       "status": "In development",
-      "abstract": "Two players sneak through a guarded prison online. One plays Lyra, a human, and the other plays Fia, a fox, and each of them can do what the other can't. Most doors, boxes and guards need both of them. When a guard catches one, he locks them in a gas cage, and only the partner can get them out. This was a team project, and I was a programmer on it.",
+      "abstract": "Two players sneak through a guarded prison online. One plays Lyra, a human who can use magic, and the other plays Fia, a fox, and each of them can do what the other can't. Most doors, boxes and guards need both of them. When a guard catches one, he locks them in a gas cage, and only the partner can get them out. This was a team project, and I was a programmer on it.",
       "findings": [
         "The host decides anything both players can see: pickups, doors, cages and guards. Each player still moves their own body on their own computer.",
         "Only sight starts a chase. A sound can send a guard to look, so the player is never caught by something they couldn't see coming.",
@@ -1478,7 +1478,7 @@
       "hero": "works/x-004/hero.jpg",
       "menu": "sniff",
       "study": {
-        "pitch": "Sniff & Snitch is a stealth game played online by two people. The two players sneak through a guarded prison, and one of them can't finish a level without the other. Lyra is tall and strong, and Fia is small and can climb. When a guard catches one of them, only the partner can get them out, so getting caught doesn't end the game. It gives the other player a job to do. I was a programmer on the team, and I wrote the online co-op, the guard AI and the capture and cage system.",
+        "pitch": "Sniff & Snitch is a stealth game played online by two people. The two players sneak through a guarded prison, and one of them can't finish a level without the other. Lyra can use magic, and Fia is small and can climb. When a guard catches one of them, only the partner can get them out, so getting caught doesn't end the game. It gives the other player a job to do. I was a programmer on the team, and I wrote the online co-op, the guard AI and the capture and cage system.",
         "facts": [
           {
             "label": "Role",
