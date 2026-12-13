@@ -1,10 +1,10 @@
-﻿Photography (placeholder)
-Placeholder for a set of photos
+﻿Photography
+Photos from my trips
 
-Shuhang Chen · Personal · Camera · 2026 · Placeholder
+Shuhang Chen · Personal · Camera · 2026
 
-This entry is a placeholder. It will hold a small set of photos, most likely from the hiking trips that Trail Adventure grew out of. Each photo gets a short caption with the place and the year. The text here, the title and the pictures below will all be replaced once the real photos are chosen and exported.
+I take photos when I travel. These seven are from Mount Rainier, Horseshoe Bend, Tampa, Puerto Rico and a national park, and most of them are of animals or of the sea at sunset.
 
-- Placeholder: one line about what these photos are of.
+- Seven photos, each with a short caption saying what it shows and where.
 
 Link: https://github.com/Lappass
